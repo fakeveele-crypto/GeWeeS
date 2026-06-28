@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validasi Resep | GeWeeS</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="stylesheet" href="../../assets/css/components/sidebarkasir.css">
+    <link rel="stylesheet" href="../../assets/css/components/navbars.css">
+    <link rel="stylesheet" href="../../assets/css/pages/apoteker/validasi.css">
+</head>
+<body>
+    <div id="sidebar-container"></div>
+
+    <div class="main-content" id="mainContent">
+        <div id="navbar-container"></div>
+
+        <main class="page-shell">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="eyebrow">Validasi Resep</span>
+                        <h1 id="recipeValidationTitle">Validasi Resep</h1>
+                    </div>
+                </div>
+
+                <div class="validation-steps">
+                    <!-- Step 1: Scan Barcode Botol -->
+                    <div class="step-card">
+                        <div class="step-header">
+                            <span class="step-number">1</span>
+                            <h3>Scan Barcode Botol</h3>
+                        </div>
+                        <div class="camera-section">
+                            <video id="video" class="camera-feed"></video>
+                            <div class="camera-placeholder">
+                                <i class="ph ph-camera"></i>
+                                <p>Arahkan kamera ke barcode botol</p>
+                            </div>
+                        </div>
+                        <input type="text" id="barcodeInput" placeholder="Hasil scan barcode akan muncul di sini..." readonly>
+                        <p id="barcodeScanStatus" class="scan-status"></p>
+                    </div>
+
+                    <!-- Step 2: Scan QR Struk/Pasien -->
+                    <div class="step-card">
+                        <div class="step-header">
+                            <span class="step-number">2</span>
+                            <h3>Scan QR Struk/Pasien</h3>
+                        </div>
+                        <div class="camera-section">
+                            <video id="video2" class="camera-feed"></video>
+                            <div class="camera-placeholder">
+                                <i class="ph ph-qr-code"></i>
+                                <p>Arahkan kamera ke QR code struk</p>
+                            </div>
+                        </div>
+                        <input type="text" id="qrInput" placeholder="Hasil scan QR akan muncul di sini..." readonly>
+                        <p id="qrScanStatus" class="scan-status"></p>
+                    </div>
+
+                    <!-- Hasil Pencocokan -->
+                    <div class="step-card result-card" id="resultCard" style="display: none;">
+                        <h3>Hasil Pencocokan</h3>
+                        <div id="resultContent" class="result-content"></div>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button id="confirmBtn" class="primary-btn" disabled>Konfirmasi Serahkan</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        let barcodeScanned = false;
+        let qrScanned = false;
+        let validationMatch = false;
+
+        function simulateScan(inputId, statusId, stepType) {
+            const input = document.getElementById(inputId);
+            const status = document.getElementById(statusId);
+
+            if (stepType === 'barcode') {
+                input.value = 'BOT-2026-001';
+                status.textContent = '✓ Barcode terdeteksi';
+                status.className = 'scan-status success';
+                barcodeScanned = true;
+            } else {
+                input.value = 'R-2026-001';
+                status.textContent = '✓ QR terdeteksi';
+                status.className = 'scan-status success';
+                qrScanned = true;
+            }
+
+            checkMatch();
+        }
+
+        function checkMatch() {
+            if (barcodeScanned && qrScanned) {
+                const barcode = document.getElementById('barcodeInput').value;
+                const qrCode = document.getElementById('qrInput').value;
+
+                const resultCard = document.getElementById('resultCard');
+                const resultContent = document.getElementById('resultContent');
+                const confirmBtn = document.getElementById('confirmBtn');
+
+                validationMatch = true; // Assume match for demo
+
+                resultContent.innerHTML = `
+                    <div class="match-result ${validationMatch ? 'match' : 'mismatch'}">
+                        <div class="result-icon">
+                            <i class="ph ${validationMatch ? 'ph-check-circle' : 'ph-x-circle'}"></i>
+                        </div>
+                        <div class="result-text">
+                            <strong>${validationMatch ? 'Cocok' : 'Tidak Cocok'}</strong>
+                            <p>${validationMatch ? 'Data barcode dan QR sesuai, resep siap diserahkan.' : 'Data barcode dan QR tidak sesuai, periksa kembali.'}</p>
+                        </div>
+                    </div>
+                `;
+
+                resultCard.style.display = 'block';
+                confirmBtn.disabled = !validationMatch;
+            }
+        }
+
+        document.getElementById('barcodeInput').addEventListener('click', function() {
+            if (!barcodeScanned) {
+                simulateScan('barcodeInput', 'barcodeScanStatus', 'barcode');
+            }
+        });
+
+        document.getElementById('qrInput').addEventListener('click', function() {
+            if (!qrScanned) {
+                simulateScan('qrInput', 'qrScanStatus', 'qr');
+            }
+        });
+
+        document.getElementById('confirmBtn').addEventListener('click', () => {
+            if (validationMatch) {
+                const recipe = JSON.parse(localStorage.getItem('recipeForValidation'));
+                
+                // Simpan transaksi
+                const apotekerTransactions = JSON.parse(localStorage.getItem('apotekerTransactions') || '[]');
+                const completedRecipe = {
+                    ...recipe,
+                    status: 'Selesai',
+                    waktuSelesai: new Date().toLocaleString('id-ID')
+                };
+                apotekerTransactions.unshift(completedRecipe);
+                localStorage.setItem('apotekerTransactions', JSON.stringify(apotekerTransactions));
+
+                // Tambahkan ke delivery list jika online
+                const kurirDeliveries = JSON.parse(localStorage.getItem('kurirDeliveries') || '[]');
+                const delivery = {
+                    id: kurirDeliveries.length + 1,
+                    address: 'Jl. Merdeka No. 12, Jakarta Pusat',
+                    status: 'Siap Diantar',
+                    items: recipe.items,
+                    noResep: recipe.noResep,
+                    namaPasien: recipe.namaPasien
+                };
+                kurirDeliveries.push(delivery);
+                localStorage.setItem('kurirDeliveries', JSON.stringify(kurirDeliveries));
+
+                alert('Resep berhasil divalidasi dan siap diserahkan.');
+                localStorage.removeItem('currentRecipe');
+                localStorage.removeItem('recipeForValidation');
+                window.location.href = 'dashboard.html';
+            }
+        });
+
+        function loadRecipeData() {
+            const recipeData = localStorage.getItem('recipeForValidation');
+            if (recipeData) {
+                const recipe = JSON.parse(recipeData);
+                document.getElementById('recipeValidationTitle').textContent = `Validasi ${recipe.noResep}`;
+            }
+        }
+
+        async function loadLayout() {
+            try {
+                const [sidebarRes, navbarRes] = await Promise.all([
+                    fetch('../../components/sidebarapoteker.html'),
+                    fetch('../../components/navbarapoteker.html')
+                ]);
+
+                if (!sidebarRes.ok || !navbarRes.ok) {
+                    throw new Error('Gagal memuat layout');
+                }
+
+                document.getElementById('sidebar-container').innerHTML = await sidebarRes.text();
+                document.getElementById('navbar-container').innerHTML = await navbarRes.text();
+
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+
+                if (toggleBtn && sidebar && mainContent) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                    });
+                }
+
+                loadRecipeData();
+            } catch (error) {
+                console.error('Kesalahan memuat layout:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLayout);
+    </script>
+</body>
+</html>

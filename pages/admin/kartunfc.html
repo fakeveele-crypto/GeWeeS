@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kartu NFC | GeWeeS</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="stylesheet" href="../../assets/css/components/sidebaradmin.css">
+    <link rel="stylesheet" href="../../assets/css/components/navbars.css">
+    <link rel="stylesheet" href="../../assets/css/pages/admin/kartunfc.css">
+</head>
+<body>
+    <div id="sidebar-container"></div>
+
+    <div class="main-content" id="mainContent">
+        <div id="navbar-container"></div>
+
+        <main class="page-shell">
+            <section class="panel nfc-panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="eyebrow">Registrasi Kartu</span>
+                        <h1>Registrasi Kartu NFC</h1>
+                    </div>
+                </div>
+
+                <div class="nfc-content">
+                    <div class="selection-group">
+                        <label>Pilih Karyawan</label>
+                        <select id="employeeSelect">
+                            <option value="">-- Pilih Karyawan --</option>
+                        </select>
+                    </div>
+
+                    <div class="scan-area">
+                        <button id="scanBtn" class="scan-button" disabled>
+                            <i class="ph ph-credit-card"></i>
+                            <span>Mulai Scan Kartu</span>
+                        </button>
+
+                        <div id="scanStatus" class="scan-status">
+                            Pilih karyawan terlebih dahulu
+                        </div>
+
+                        <div id="scanResultCard" class="scan-result-card" style="display:none;">
+                            <div class="result-title">Kartu Terdeteksi</div>
+                            <div class="result-value" id="serialNumber">-</div>
+                            <button id="saveBtn" class="primary-btn">Simpan Kartu</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <h3>Daftar Kartu Terdaftar</h3>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nama Karyawan</th>
+                                <th>Serial Number</th>
+                                <th>Tanggal Daftar</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="nfcTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast" style="display:none;"></div>
+
+    <script>
+        let employees = JSON.parse(localStorage.getItem('employees') || '[]');
+        let nfcCards = JSON.parse(localStorage.getItem('nfcCards') || '[]');
+        let selectedEmployeeNip = null;
+        let scannedSerial = null;
+
+        function populateEmployeeSelect() {
+            const select = document.getElementById('employeeSelect');
+            select.innerHTML = '<option value="">-- Pilih Karyawan --</option>';
+            employees.forEach(emp => {
+                const option = document.createElement('option');
+                option.value = emp.nip;
+                option.textContent = emp.nama;
+                select.appendChild(option);
+            });
+        }
+
+        function renderNfcTable() {
+            const tbody = document.getElementById('nfcTableBody');
+            if (nfcCards.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-message">Belum ada kartu terdaftar</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = nfcCards.map(card => {
+                const emp = employees.find(e => e.nip === card.nip);
+                return `
+                    <tr>
+                        <td>${emp ? emp.nama : 'Unknown'}</td>
+                        <td><code>${card.serial}</code></td>
+                        <td>${new Date(card.registeredDate).toLocaleDateString('id-ID')}</td>
+                        <td>
+                            <button class="action-btn delete-btn" onclick="deleteCard('${card.serial}')">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2200);
+        }
+
+        function deleteCard(serial) {
+            if (confirm('Hapus kartu ini?')) {
+                nfcCards = nfcCards.filter(c => c.serial !== serial);
+                localStorage.setItem('nfcCards', JSON.stringify(nfcCards));
+                renderNfcTable();
+            }
+        }
+
+        async function loadLayout() {
+            try {
+                const [sidebarRes, navbarRes] = await Promise.all([
+                    fetch('../../components/sidebaradmin.html'),
+                    fetch('../../components/navbaradmin.html')
+                ]);
+
+                if (!sidebarRes.ok || !navbarRes.ok) throw new Error('Gagal memuat layout');
+
+                document.getElementById('sidebar-container').innerHTML = await sidebarRes.text();
+                document.getElementById('navbar-container').innerHTML = await navbarRes.text();
+
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+
+                if (toggleBtn && sidebar && mainContent) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                    });
+                }
+
+                setActiveSidebarLink();
+
+                populateEmployeeSelect();
+
+                const employeeSelect = document.getElementById('employeeSelect');
+                employeeSelect.addEventListener('change', (e) => {
+                    selectedEmployeeNip = e.target.value;
+                    scannedSerial = null;
+                    document.getElementById('scanResultCard').style.display = 'none';
+                    document.getElementById('scanBtn').disabled = !selectedEmployeeNip;
+                    document.getElementById('scanStatus').textContent = selectedEmployeeNip ? 'Arahkan kartu NFC ke pembaca' : 'Pilih karyawan terlebih dahulu';
+                });
+
+                document.getElementById('scanBtn').addEventListener('click', () => {
+                    const serial = 'NFC' + Math.random().toString().substring(2, 10).toUpperCase();
+                    scannedSerial = serial;
+                    document.getElementById('serialNumber').textContent = serial;
+                    document.getElementById('scanStatus').textContent = 'Kartu terdeteksi!';
+                    document.getElementById('scanResultCard').style.display = 'block';
+                });
+
+                document.getElementById('saveBtn').addEventListener('click', () => {
+                    if (!selectedEmployeeNip || !scannedSerial) return;
+
+                    const existingCard = nfcCards.find(c => c.serial === scannedSerial);
+                    if (existingCard) {
+                        showToast('Kartu sudah terdaftar');
+                        return;
+                    }
+
+                    nfcCards.push({
+                        nip: selectedEmployeeNip,
+                        serial: scannedSerial,
+                        registeredDate: new Date().toISOString()
+                    });
+
+                    localStorage.setItem('nfcCards', JSON.stringify(nfcCards));
+                    showToast('Kartu berhasil terdaftar');
+                    
+                    selectedEmployeeNip = null;
+                    scannedSerial = null;
+                    employeeSelect.value = '';
+                    document.getElementById('scanBtn').disabled = true;
+                    document.getElementById('scanResultCard').style.display = 'none';
+                    document.getElementById('scanStatus').textContent = 'Pilih karyawan terlebih dahulu';
+                    
+                    renderNfcTable();
+                });
+
+                renderNfcTable();
+            } catch (error) {
+                console.error('Kesalahan:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLayout);
+
+        function setActiveSidebarLink() {
+            const currentPage = window.location.pathname.split('/').pop();
+            document.querySelectorAll('.nav-link').forEach((link) => {
+                const href = link.getAttribute('href');
+                if (!href) return;
+                const targetPage = href.split('/').pop();
+                const navItem = link.closest('.nav-item');
+                if (!navItem) return;
+                navItem.classList.toggle('active', targetPage === currentPage);
+            });
+        }
+    </script>
+</body>
+</html>

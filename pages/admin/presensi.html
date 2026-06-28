@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presensi | GeWeeS</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="stylesheet" href="../../assets/css/components/sidebaradmin.css">
+    <link rel="stylesheet" href="../../assets/css/components/navbars.css">
+    <link rel="stylesheet" href="../../assets/css/pages/admin/presensi.css">
+</head>
+<body>
+    <div id="sidebar-container"></div>
+
+    <div class="main-content" id="mainContent">
+        <div id="navbar-container"></div>
+
+        <main class="page-shell">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="eyebrow">Kelola Kehadiran</span>
+                        <h1>Presensi Karyawan</h1>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <div class="filter-group">
+                        <label>Tanggal</label>
+                        <input type="date" id="dateFilter">
+                    </div>
+                    <div class="filter-group">
+                        <label>Nama Karyawan</label>
+                        <input type="text" id="nameFilter" placeholder="Cari nama karyawan...">
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nama</th>
+                                <th>Waktu Scan</th>
+                                <th>Lokasi Valid?</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const attendances = JSON.parse(localStorage.getItem('attendances') || '[]');
+        const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+
+        function getEmployeeName(nip) {
+            const emp = employees.find(e => e.nip === nip);
+            return emp ? emp.nama : 'Unknown';
+        }
+
+        function renderTable(data = attendances) {
+            const tbody = document.getElementById('attendanceTableBody');
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-message">Belum ada data presensi</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.map(att => `
+                <tr>
+                    <td>${getEmployeeName(att.nip)}</td>
+                    <td>${new Date(att.timestamp).toLocaleString('id-ID')}</td>
+                    <td><span class="valid-badge ${att.lokasiValid ? 'valid' : 'invalid'}">${att.lokasiValid ? 'Valid' : 'Tidak Valid'}</span></td>
+                    <td><span class="status-badge ${att.status === 'Hadir' ? 'hadir' : 'izin'}">${att.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function applyFilters() {
+            const dateVal = document.getElementById('dateFilter').value;
+            const nameVal = document.getElementById('nameFilter').value.toLowerCase();
+
+            const filtered = attendances.filter(att => {
+                const attDate = att.timestamp.split('T')[0];
+                const empName = getEmployeeName(att.nip).toLowerCase();
+                return (!dateVal || attDate === dateVal) &&
+                       (!nameVal || empName.includes(nameVal));
+            });
+
+            renderTable(filtered);
+        }
+
+        async function loadLayout() {
+            try {
+                const [sidebarRes, navbarRes] = await Promise.all([
+                    fetch('../../components/sidebaradmin.html'),
+                    fetch('../../components/navbaradmin.html')
+                ]);
+
+                if (!sidebarRes.ok || !navbarRes.ok) throw new Error('Gagal memuat layout');
+
+                document.getElementById('sidebar-container').innerHTML = await sidebarRes.text();
+                document.getElementById('navbar-container').innerHTML = await navbarRes.text();
+
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+
+                if (toggleBtn && sidebar && mainContent) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                    });
+                }
+
+                setActiveSidebarLink();
+
+                // Set default date to today
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('dateFilter').value = today;
+
+                document.getElementById('dateFilter').addEventListener('change', applyFilters);
+                document.getElementById('nameFilter').addEventListener('input', applyFilters);
+
+                renderTable();
+            } catch (error) {
+                console.error('Kesalahan:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLayout);
+
+        function setActiveSidebarLink() {
+            const currentPage = window.location.pathname.split('/').pop();
+            document.querySelectorAll('.nav-link').forEach((link) => {
+                const href = link.getAttribute('href');
+                if (!href) return;
+                const targetPage = href.split('/').pop();
+                const navItem = link.closest('.nav-item');
+                if (!navItem) return;
+                navItem.classList.toggle('active', targetPage === currentPage);
+            });
+        }
+    </script>
+</body>
+</html>

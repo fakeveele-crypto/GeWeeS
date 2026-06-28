@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Apoteker | GeWeeS</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="stylesheet" href="../../assets/css/components/sidebarkasir.css">
+    <link rel="stylesheet" href="../../assets/css/components/navbars.css">
+    <link rel="stylesheet" href="../../assets/css/pages/apoteker/dashboard.css">
+</head>
+<body>
+    <div id="sidebar-container"></div>
+
+    <div class="main-content" id="mainContent">
+        <div id="navbar-container"></div>
+
+        <main class="page-shell">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="eyebrow">Daftar Resep Masuk</span>
+                        <h1>Resep yang perlu diproses</h1>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No Resep</th>
+                                <th>Nama Pasien</th>
+                                <th>Status</th>
+                                <th>Waktu Masuk</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recipeTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const recipes = [
+            { id: 1, noResep: 'R-2026-001', namaPasien: 'Putri Ananda', status: 'Menunggu', waktuMasuk: '28 Jun 2026, 08:30', items: [{ name: 'Paracetamol 500mg', dosis: '2x3 butir' }, { name: 'Vitamin C 1000mg', dosis: '1x1 tablet' }] },
+            { id: 2, noResep: 'R-2026-002', namaPasien: 'Budi Santoso', status: 'Menunggu', waktuMasuk: '28 Jun 2026, 09:15', items: [{ name: 'Omeprazole 20mg', dosis: '1x1 kapsul' }] },
+            { id: 3, noResep: 'R-2026-003', namaPasien: 'Siti Nurhaliza', status: 'Diracik', waktuMasuk: '28 Jun 2026, 10:00', items: [{ name: 'Amoxicillin 500mg', dosis: '3x1 kapsul' }] }
+        ];
+
+        function renderTable() {
+            const tbody = document.getElementById('recipeTableBody');
+            tbody.innerHTML = recipes.map(recipe => `
+                <tr>
+                    <td><strong>${recipe.noResep}</strong></td>
+                    <td>${recipe.namaPasien}</td>
+                    <td><span class="status-badge status-${recipe.status.toLowerCase().replace(/\s/g, '')}">${recipe.status}</span></td>
+                    <td>${recipe.waktuMasuk}</td>
+                    <td>
+                        <button class="action-btn" onclick="processRecipe(${recipe.id})">Proses</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function processRecipe(id) {
+            const recipe = recipes.find(r => r.id === id);
+            if (recipe) {
+                localStorage.setItem('currentRecipe', JSON.stringify(recipe));
+                window.location.href = 'racik.html';
+            }
+        }
+
+        async function loadLayout() {
+            try {
+                const [sidebarRes, navbarRes] = await Promise.all([
+                    fetch('../../components/sidebarapoteker.html'),
+                    fetch('../../components/navbarapoteker.html')
+                ]);
+
+                if (!sidebarRes.ok || !navbarRes.ok) {
+                    throw new Error('Gagal memuat layout');
+                }
+
+                document.getElementById('sidebar-container').innerHTML = await sidebarRes.text();
+                document.getElementById('navbar-container').innerHTML = await navbarRes.text();
+
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+
+                if (toggleBtn && sidebar && mainContent) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                    });
+                }
+
+                document.querySelectorAll('.nav-link').forEach((link) => {
+                    if (link.getAttribute('href') === 'dashboard.html') {
+                        link.closest('.nav-item').classList.add('active');
+                    }
+                });
+
+                renderTable();
+            } catch (error) {
+                console.error('Kesalahan memuat layout:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLayout);
+    </script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Racik Resep | GeWeeS</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="stylesheet" href="../../assets/css/components/sidebarkasir.css">
+    <link rel="stylesheet" href="../../assets/css/components/navbars.css">
+    <link rel="stylesheet" href="../../assets/css/pages/apoteker/racik.css">
+</head>
+<body>
+    <div id="sidebar-container"></div>
+
+    <div class="main-content" id="mainContent">
+        <div id="navbar-container"></div>
+
+        <main class="page-shell">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="eyebrow">Detail Resep</span>
+                        <h1 id="recipeTitlePlaceholder">Racik Resep</h1>
+                    </div>
+                </div>
+
+                <div class="recipe-info">
+                    <div class="info-group">
+                        <label>No Resep</label>
+                        <input type="text" id="noResep" readonly>
+                    </div>
+                    <div class="info-group">
+                        <label>Nama Pasien</label>
+                        <input type="text" id="namaPasien" readonly>
+                    </div>
+                </div>
+
+                <div class="recipe-items">
+                    <h3>Daftar Obat & Dosis</h3>
+                    <div id="itemsList" class="items-list"></div>
+                </div>
+
+                <div class="actions">
+                    <button id="cetakBtn" class="secondary-btn">Cetak Etiket</button>
+                    <button id="lanjutBtn" class="primary-btn">Lanjut ke Validasi</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal Cetak Etiket -->
+    <div id="cetakModal" class="modal" style="display:none;">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>Cetak Etiket</h3>
+                <button type="button" id="closeModal" class="icon-btn"><i class="ph ph-x"></i></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="etiket-settings">
+                    <div class="setting-group">
+                        <label for="posX">Posisi X (mm)</label>
+                        <input type="number" id="posX" min="0" max="100" value="10" step="1">
+                    </div>
+                    <div class="setting-group">
+                        <label for="posY">Posisi Y (mm)</label>
+                        <input type="number" id="posY" min="0" max="100" value="10" step="1">
+                    </div>
+                </div>
+
+                <div class="pdf-preview">
+                    <h4>Preview Etiket</h4>
+                    <div id="pdfPreview" class="preview-box">
+                        <div class="label-preview">
+                            <div class="label-title">ETIKET OBAT</div>
+                            <div class="label-line"><strong>No Resep:</strong> <span id="previewNoResep">R-2026-001</span></div>
+                            <div class="label-line"><strong>Nama Pasien:</strong> <span id="previewNamaPasien">Putri Ananda</span></div>
+                            <div class="label-line"><strong>Obat & Dosis:</strong></div>
+                            <div id="previewItems" class="label-items"></div>
+                            <div class="label-line"><strong>Catatan:</strong> Simpan di tempat sejuk & kering</div>
+                            <div class="label-date">Tanggal: <span id="previewDate"></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button id="downloadPdfBtn" class="primary-btn">Download PDF</button>
+                <button id="closeModalBtn" class="secondary-btn">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function loadRecipeData() {
+            const recipeData = localStorage.getItem('currentRecipe');
+            if (!recipeData) {
+                alert('Data resep tidak ditemukan');
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            const recipe = JSON.parse(recipeData);
+            document.getElementById('noResep').value = recipe.noResep;
+            document.getElementById('namaPasien').value = recipe.namaPasien;
+            document.getElementById('recipeTitlePlaceholder').textContent = `Racik Resep ${recipe.noResep}`;
+
+            const itemsList = document.getElementById('itemsList');
+            itemsList.innerHTML = recipe.items.map(item => `
+                <div class="item-card">
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-dosis"><strong>Dosis:</strong> ${item.dosis}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('previewNoResep').textContent = recipe.noResep;
+            document.getElementById('previewNamaPasien').textContent = recipe.namaPasien;
+            document.getElementById('previewItems').innerHTML = recipe.items.map(item => 
+                `<div class="label-item">• ${item.name} - ${item.dosis}</div>`
+            ).join('');
+            document.getElementById('previewDate').textContent = new Date().toLocaleDateString('id-ID');
+        }
+
+        document.getElementById('cetakBtn').addEventListener('click', () => {
+            document.getElementById('cetakModal').style.display = 'flex';
+        });
+
+        document.getElementById('closeModal').addEventListener('click', () => {
+            document.getElementById('cetakModal').style.display = 'none';
+        });
+
+        document.getElementById('closeModalBtn').addEventListener('click', () => {
+            document.getElementById('cetakModal').style.display = 'none';
+        });
+
+        document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+            const posX = document.getElementById('posX').value;
+            const posY = document.getElementById('posY').value;
+            alert(`PDF akan diunduh dengan posisi X: ${posX}mm, Y: ${posY}mm`);
+            document.getElementById('cetakModal').style.display = 'none';
+        });
+
+        document.getElementById('lanjutBtn').addEventListener('click', () => {
+            const recipe = JSON.parse(localStorage.getItem('currentRecipe'));
+            localStorage.setItem('recipeForValidation', JSON.stringify(recipe));
+            window.location.href = 'validasi.html';
+        });
+
+        async function loadLayout() {
+            try {
+                const [sidebarRes, navbarRes] = await Promise.all([
+                    fetch('../../components/sidebarapoteker.html'),
+                    fetch('../../components/navbarapoteker.html')
+                ]);
+
+                if (!sidebarRes.ok || !navbarRes.ok) {
+                    throw new Error('Gagal memuat layout');
+                }
+
+                document.getElementById('sidebar-container').innerHTML = await sidebarRes.text();
+                document.getElementById('navbar-container').innerHTML = await navbarRes.text();
+
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+
+                if (toggleBtn && sidebar && mainContent) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                    });
+                }
+
+                loadRecipeData();
+            } catch (error) {
+                console.error('Kesalahan memuat layout:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLayout);
+    </script>
+</body>
+</html>

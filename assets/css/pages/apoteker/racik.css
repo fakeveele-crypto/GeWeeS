@@ -1,0 +1,352 @@
+:root {
+    --primary-green: #064e3b;
+    --accent-green: #10b981;
+    --light-green: #ecfdf5;
+    --text-dark: #0f172a;
+    --text-light: #64748b;
+    --white: #ffffff;
+    --border-light: #d1fae5;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+html, body {
+    height: 100%;
+    width: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    background-color: var(--light-green);
+    color: var(--text-dark);
+}
+
+.main-content {
+    margin-left: 280px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: margin-left 0.3s ease;
+}
+
+.main-content.expanded {
+    margin-left: 90px;
+}
+
+#navbar-container {
+    flex-shrink: 0;
+}
+
+.page-shell {
+    padding: 2rem 2.5%;
+    max-width: 100%;
+    width: 100%;
+    margin: 0 auto;
+    flex: 1;
+}
+
+.panel {
+    background-color: var(--white);
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(6, 78, 59, 0.08);
+    padding: 2rem;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    gap: 1.5rem;
+}
+
+.eyebrow {
+    display: inline-block;
+    color: var(--primary-green);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+}
+
+h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    color: var(--text-dark);
+}
+
+.recipe-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background-color: rgba(16, 185, 129, 0.05);
+    border-radius: 12px;
+}
+
+.info-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.info-group label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.info-group input {
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    background-color: var(--white);
+}
+
+.recipe-items {
+    margin-bottom: 2rem;
+}
+
+.recipe-items h3 {
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    color: var(--text-dark);
+}
+
+.items-list {
+    display: grid;
+    gap: 1rem;
+}
+
+.item-card {
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 1.25rem;
+    background-color: rgba(16, 185, 129, 0.05);
+    transition: all 0.2s ease;
+}
+
+.item-card:hover {
+    box-shadow: 0 4px 12px rgba(6, 78, 59, 0.1);
+}
+
+.item-name {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--primary-green);
+}
+
+.item-dosis {
+    color: var(--text-light);
+    font-size: 0.9rem;
+}
+
+.actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.primary-btn, .secondary-btn {
+    border: none;
+    font-weight: 700;
+    border-radius: 10px;
+    padding: 0.85rem 1.5rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    font-size: 0.95rem;
+}
+
+.primary-btn {
+    background-color: var(--primary-green);
+    color: var(--white);
+}
+
+.primary-btn:hover {
+    background-color: #053a2e;
+    box-shadow: 0 4px 12px rgba(6, 78, 59, 0.2);
+}
+
+.secondary-btn {
+    background-color: var(--light-green);
+    color: var(--primary-green);
+}
+
+.secondary-btn:hover {
+    background-color: #d1fae5;
+}
+
+/* Modal */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    z-index: 1001;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    width: min(100%, 600px);
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.modal-large {
+    width: min(100%, 800px);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.icon-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-dark);
+    cursor: pointer;
+    font-size: 1.2rem;
+    padding: 0.5rem;
+}
+
+.etiket-settings {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background-color: rgba(16, 185, 129, 0.05);
+    border-radius: 8px;
+}
+
+.setting-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.setting-group label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.setting-group input {
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.9rem;
+}
+
+.pdf-preview {
+    margin-bottom: 1.5rem;
+}
+
+.pdf-preview h4 {
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    color: var(--text-dark);
+}
+
+.preview-box {
+    background-color: #f9fafb;
+    border: 2px dashed var(--border-light);
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+}
+
+.label-preview {
+    background: white;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 1.5rem;
+    max-width: 400px;
+    margin: 0 auto;
+    text-align: left;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.label-title {
+    text-align: center;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.8rem;
+    border-bottom: 1px solid var(--border-light);
+    padding-bottom: 0.5rem;
+}
+
+.label-line {
+    margin-bottom: 0.5rem;
+}
+
+.label-items {
+    margin: 0.8rem 0;
+    padding-left: 1rem;
+}
+
+.label-item {
+    font-size: 0.85rem;
+    margin-bottom: 0.3rem;
+}
+
+.label-date {
+    text-align: right;
+    font-size: 0.85rem;
+    margin-top: 1rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--border-light);
+}
+
+.modal-footer {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+}
+
+.modal-footer .primary-btn {
+    flex: 0;
+}
+
+@media (max-width: 768px) {
+    .modal-content {
+        width: 100%;
+    }
+
+    .etiket-settings {
+        grid-template-columns: 1fr;
+    }
+
+    .actions {
+        flex-direction: column;
+    }
+
+    .primary-btn, .secondary-btn {
+        width: 100%;
+    }
+}

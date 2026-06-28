@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Apoteker | GeWeeS</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="stylesheet" href="../../assets/css/components/sidebarkasir.css">
+    <link rel="stylesheet" href="../../assets/css/components/navbars.css">
+    <link rel="stylesheet" href="../../assets/css/pages/apoteker/riwayat.css">
+</head>
+<body>
+    <div id="sidebar-container"></div>
+
+    <div class="main-content" id="mainContent">
+        <div id="navbar-container"></div>
+
+        <main class="page-shell">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="eyebrow">Riwayat Resep</span>
+                        <h1>Resep yang sudah diproses</h1>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No Resep</th>
+                                <th>Nama Pasien</th>
+                                <th>Status</th>
+                                <th>Waktu Selesai</th>
+                                <th>Jumlah Obat</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        function renderHistoryTable() {
+            const tbody = document.getElementById('historyTableBody');
+            const transactions = JSON.parse(localStorage.getItem('apotekerTransactions') || '[]');
+
+            if (transactions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-message">Belum ada riwayat resep</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = transactions.map(recipe => `
+                <tr>
+                    <td><strong>${recipe.noResep}</strong></td>
+                    <td>${recipe.namaPasien}</td>
+                    <td><span class="status-badge">Selesai</span></td>
+                    <td>${recipe.waktuSelesai || 'N/A'}</td>
+                    <td>${recipe.items ? recipe.items.length : 0} obat</td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadLayout() {
+            try {
+                const [sidebarRes, navbarRes] = await Promise.all([
+                    fetch('../../components/sidebarapoteker.html'),
+                    fetch('../../components/navbarapoteker.html')
+                ]);
+
+                if (!sidebarRes.ok || !navbarRes.ok) {
+                    throw new Error('Gagal memuat layout');
+                }
+
+                document.getElementById('sidebar-container').innerHTML = await sidebarRes.text();
+                document.getElementById('navbar-container').innerHTML = await navbarRes.text();
+
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+
+                if (toggleBtn && sidebar && mainContent) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                    });
+                }
+
+                document.querySelectorAll('.nav-link').forEach((link) => {
+                    if (link.getAttribute('href') === 'riwayat.html') {
+                        link.closest('.nav-item').classList.add('active');
+                    }
+                });
+
+                renderHistoryTable();
+            } catch (error) {
+                console.error('Kesalahan memuat layout:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLayout);
+    </script>
+</body>
+</html>

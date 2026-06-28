@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Pasien | GeWeeS</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <link rel="stylesheet" href="../../assets/css/components/sidebarp.css">
+    <link rel="stylesheet" href="../../assets/css/components/navbarp.css">
+    <link rel="stylesheet" href="../../assets/css/pages/pasien/profile.css">
+</head>
+<body>
+
+    <div id="sidebar-container"></div>
+    
+    <div class="main-content" id="mainContent">
+        <div id="navbar-container"></div>
+        
+        <main class="profile-container">
+            
+            <section class="profile-section">
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        <div class="avatar-image">V</div>
+                        <label for="avatarUpload" class="avatar-upload-label">
+                            <i class="ph ph-camera"></i>
+                        </label>
+                        <input type="file" id="avatarUpload" style="display: none;" accept="image/*">
+                    </div>
+                    <h1>Profil Pasien</h1>
+                </div>
+
+                <form class="profile-form" id="profileForm">
+                    <div class="form-section">
+                        <h3 class="form-section-title">Informasi Pribadi</h3>
+                        
+                        <div class="form-group">
+                            <label for="fullName">Nama Lengkap</label>
+                            <input type="text" id="fullName" name="fullName" value="Valerina" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" value="valerina@email.com" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone">Nomor Telepon</label>
+                            <input type="tel" id="phone" name="phone" value="081234567890" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="address">Alamat</label>
+                            <textarea id="address" name="address" class="form-input textarea">Jl. Raya Contoh No. 123, Jakarta Selatan, DKI Jakarta 12345</textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3 class="form-section-title">Keamanan</h3>
+                        <button type="button" class="btn-change-password" onclick="openPasswordModal()">
+                            <i class="ph ph-lock"></i>
+                            Ubah Password
+                        </button>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="reset" class="btn-cancel">Batal</button>
+                        <button type="submit" class="btn-save">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </section>
+            
+        </main>
+    </div>
+
+    <!-- Modal Ubah Password -->
+    <div id="passwordModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Ubah Password</h2>
+                <button class="modal-close" onclick="closePasswordModal()">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+
+            <form class="modal-form" id="passwordForm">
+                <div class="form-group">
+                    <label for="currentPassword">Password Saat Ini</label>
+                    <div class="password-input-group">
+                        <input type="password" id="currentPassword" class="form-input" placeholder="Masukkan password saat ini" required>
+                        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('currentPassword')">
+                            <i class="ph ph-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="newPassword">Password Baru</label>
+                    <div class="password-input-group">
+                        <input type="password" id="newPassword" class="form-input" placeholder="Masukkan password baru" required>
+                        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('newPassword')">
+                            <i class="ph ph-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Konfirmasi Password</label>
+                    <div class="password-input-group">
+                        <input type="password" id="confirmPassword" class="form-input" placeholder="Konfirmasi password baru" required>
+                        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('confirmPassword')">
+                            <i class="ph ph-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" onclick="closePasswordModal()">Batal</button>
+                    <button type="submit" class="btn-confirm">Ubah Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Handle profile form submission
+        document.getElementById('profileForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                fullName: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value
+            };
+
+            localStorage.setItem('userProfile', JSON.stringify(formData));
+            showNotification('Profil berhasil disimpan!', 'success');
+        });
+
+        // Handle password form submission
+        document.getElementById('passwordForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            // Validasi
+            if (currentPassword === '') {
+                showNotification('Masukkan password saat ini', 'error');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                showNotification('Password baru minimal 6 karakter', 'error');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                showNotification('Password baru tidak cocok', 'error');
+                return;
+            }
+
+            // Simulasi perubahan password
+            showNotification('Password berhasil diubah!', 'success');
+            closePasswordModal();
+            document.getElementById('passwordForm').reset();
+        });
+
+        function openPasswordModal() {
+            document.getElementById('passwordModal').style.display = 'flex';
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').style.display = 'none';
+            document.getElementById('passwordForm').reset();
+        }
+
+        function togglePasswordVisibility(inputId) {
+            const input = document.getElementById(inputId);
+            const btn = event.currentTarget;
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.innerHTML = '<i class="ph ph-eye-slash"></i>';
+            } else {
+                input.type = 'password';
+                btn.innerHTML = '<i class="ph ph-eye"></i>';
+            }
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <i class="ph ${type === 'success' ? 'ph-check-circle' : 'ph-warning-circle'}"></i>
+                <span>${message}</span>
+            `;
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                display: flex;
+                align-items: center;
+                gap: 0.8rem;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+                background-color: ${type === 'success' ? '#d1fae5' : '#fee2e2'};
+                color: ${type === 'success' ? '#064e3b' : '#dc2626'};
+                font-weight: 600;
+            `;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Handle avatar upload
+        document.getElementById('avatarUpload').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const avatarImage = document.querySelector('.avatar-image');
+                    avatarImage.textContent = '';
+                    const img = document.createElement('img');
+                    img.src = event.target.result;
+                    img.style.cssText = 'width: 100%; height: 100%; object-fit: cover;';
+                    avatarImage.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('passwordModal');
+            if (e.target === modal) {
+                closePasswordModal();
+            }
+        });
+
+        // Load user profile from localStorage
+        function loadUserProfile() {
+            const saved = localStorage.getItem('userProfile');
+            if (saved) {
+                const data = JSON.parse(saved);
+                document.getElementById('fullName').value = data.fullName || '';
+                document.getElementById('email').value = data.email || '';
+                document.getElementById('phone').value = data.phone || '';
+                document.getElementById('address').value = data.address || '';
+            }
+        }
+
+        async function loadLayout() {
+            try {
+                const [sidebarRes, navbarRes] = await Promise.all([
+                    fetch('../../components/sidebarp.html'),
+                    fetch('../../components/navbarp.html')
+                ]);
+
+                if (!sidebarRes.ok || !navbarRes.ok) {
+                    throw new Error('Gagal memuat komponen HTML');
+                }
+
+                document.getElementById('sidebar-container').innerHTML = await sidebarRes.text();
+                document.getElementById('navbar-container').innerHTML = await navbarRes.text();
+
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+
+                if (toggleBtn && sidebar && mainContent) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                    });
+                }
+
+                setActiveSidebarLink();
+                loadUserProfile();
+            } catch (error) {
+                console.error("Kesalahan pemuatan komponen:", error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLayout);
+
+        function setActiveSidebarLink() {
+            const currentPage = window.location.pathname.split('/').pop();
+            document.querySelectorAll('.nav-link').forEach((link) => {
+                const href = link.getAttribute('href');
+                if (!href) return;
+                const targetPage = href.split('/').pop();
+                const navItem = link.closest('.nav-item');
+                if (!navItem) return;
+                navItem.classList.toggle('active', targetPage === currentPage);
+            });
+        }
+
+        // CSS Animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

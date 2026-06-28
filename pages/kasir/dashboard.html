@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Kasir | GeWeeS</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="stylesheet" href="../../assets/css/components/sidebarkasir.css">
+    <link rel="stylesheet" href="../../assets/css/components/navbars.css">
+    <link rel="stylesheet" href="../../assets/css/pages/kasir/dashboard.css">
+</head>
+<body>
+    <div id="sidebar-container"></div>
+
+    <div class="main-content" id="mainContent">
+        <div id="navbar-container"></div>
+
+        <main class="page-shell">
+            <section class="hero-card">
+                <div>
+                    <span class="eyebrow">Layanan Kasir</span>
+                    <h1>Siap melayani pasien berikutnya</h1>
+                    <p>Kelola antrean, transaksi, dan pembayaran dengan cepat dan rapi dalam satu layar.</p>
+                </div>
+                <a href="transaksi.html" class="primary-btn">Mulai Layani</a>
+            </section>
+
+            <section class="summary-grid">
+                <article class="summary-card">
+                    <div class="summary-icon"><i class="ph ph-users-three"></i></div>
+                    <div>
+                        <h3>Antrean Menunggu</h3>
+                        <p id="waitingCount">8 Pasien</p>
+                    </div>
+                </article>
+                <article class="summary-card">
+                    <div class="summary-icon"><i class="ph ph-currency-dollar-simple"></i></div>
+                    <div>
+                        <h3>Total Transaksi Hari Ini</h3>
+                        <p>Rp 18.450.000</p>
+                    </div>
+                </article>
+            </section>
+
+            <section class="panel-grid">
+                <article class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <span class="eyebrow">Antrean Berjalan</span>
+                            <h3 id="queueNumber">A-014</h3>
+                        </div>
+                        <button id="callNextBtn" class="secondary-btn">Panggil Selanjutnya</button>
+                    </div>
+                    <div class="queue-body">
+                        <p id="queueStatus">Pasien saat ini sedang menunggu pembayaran.</p>
+                        <div class="queue-pill">Loket 1 • Bayar Tunai</div>
+                    </div>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <span class="eyebrow">Cepat</span>
+                            <h3>Transaksi Sementara</h3>
+                        </div>
+                    </div>
+                    <p class="panel-copy">Buka halaman transaksi untuk mengelola keranjang obat dan menyelesaikan pembayaran.</p>
+                    <a href="transaksi.html" class="primary-btn full">Buka Transaksi</a>
+                </article>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        async function loadLayout() {
+            try {
+                const [sidebarRes, navbarRes] = await Promise.all([
+                    fetch('../../components/sidebarkasir.html'),
+                    fetch('../../components/navbarkasir.html')
+                ]);
+
+                if (!sidebarRes.ok || !navbarRes.ok) {
+                    throw new Error('Gagal memuat komponen layout');
+                }
+
+                document.getElementById('sidebar-container').innerHTML = await sidebarRes.text();
+                document.getElementById('navbar-container').innerHTML = await navbarRes.text();
+
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+
+                if (toggleBtn && sidebar && mainContent) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                    });
+                }
+
+                document.querySelectorAll('.nav-link').forEach((link) => {
+                    if (link.getAttribute('href') === 'dashboard.html') {
+                        link.closest('.nav-item').classList.add('active');
+                    }
+                });
+
+                const queueNumbers = ['A-014', 'A-015', 'A-016', 'A-017'];
+                let queueIndex = 0;
+                const queueNumberEl = document.getElementById('queueNumber');
+                const queueStatusEl = document.getElementById('queueStatus');
+                const callNextBtn = document.getElementById('callNextBtn');
+
+                callNextBtn.addEventListener('click', () => {
+                    queueIndex = (queueIndex + 1) % queueNumbers.length;
+                    queueNumberEl.textContent = queueNumbers[queueIndex];
+                    queueStatusEl.textContent = 'Pasien berikutnya telah dipanggil ke loket kasir.';
+                    playTone();
+                });
+
+                function playTone() {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    oscillator.type = 'sine';
+                    oscillator.frequency.value = 880;
+                    gain.gain.value = 0.1;
+                    oscillator.connect(gain);
+                    gain.connect(audioContext.destination);
+                    oscillator.start();
+                    setTimeout(() => {
+                        oscillator.stop();
+                        audioContext.close();
+                    }, 250);
+                }
+            } catch (error) {
+                console.error('Kesalahan memuat layout:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLayout);
+    </script>
+</body>
+</html>

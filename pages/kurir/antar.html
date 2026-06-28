@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antar Paket | GeWeeS</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="stylesheet" href="../../assets/css/components/sidebarkasir.css">
+    <link rel="stylesheet" href="../../assets/css/components/navbars.css">
+    <link rel="stylesheet" href="../../assets/css/pages/kurir/antar.css">
+</head>
+<body>
+    <div id="sidebar-container"></div>
+
+    <div class="main-content" id="mainContent">
+        <div id="navbar-container"></div>
+
+        <main class="page-shell">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="eyebrow">Detail Pengiriman</span>
+                        <h1>Alamat Lengkap Pasien</h1>
+                    </div>
+                </div>
+
+                <div class="detail-card">
+                    <p><strong>Nama Pasien:</strong> Putri Ananda</p>
+                    <p><strong>Alamat:</strong> Jl. Merdeka No. 12, Jakarta Pusat</p>
+                    <p><strong>Catatan:</strong> Rumah warna putih, dekat minimarket</p>
+                </div>
+
+                <div class="detail-card">
+                    <h3>Daftar Item Paket</h3>
+                    <ul>
+                        <li>Paracetamol 500mg</li>
+                        <li>Vitamin C 1000mg</li>
+                    </ul>
+                </div>
+
+                <button id="confirmBtn" class="primary-btn">Konfirmasi Sampai</button>
+                <p id="resultMessage" class="result-message"></p>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        async function confirmArrival() {
+            const button = document.getElementById('confirmBtn');
+            button.disabled = true;
+            button.textContent = 'Mengecek lokasi...';
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    const targetLat = -6.200000;
+                    const targetLng = 106.816666;
+                    const distance = Math.sqrt(Math.pow(lat - targetLat, 2) + Math.pow(lng - targetLng, 2)) * 111; // perkiraan km
+
+                    const message = distance <= 1.5
+                        ? 'Lokasi sesuai, tercatat'
+                        : 'Lokasi di luar radius, coba lagi';
+
+                    document.getElementById('resultMessage').textContent = message;
+                    if (distance <= 1.5) {
+                        setTimeout(() => window.location.href = 'dashboard.html', 1000);
+                    }
+                    button.disabled = false;
+                    button.textContent = 'Konfirmasi Sampai';
+                }, () => {
+                    document.getElementById('resultMessage').textContent = 'Lokasi di luar radius, coba lagi';
+                    button.disabled = false;
+                    button.textContent = 'Konfirmasi Sampai';
+                });
+            } else {
+                document.getElementById('resultMessage').textContent = 'Lokasi di luar radius, coba lagi';
+                button.disabled = false;
+                button.textContent = 'Konfirmasi Sampai';
+            }
+        }
+
+        document.getElementById('confirmBtn').addEventListener('click', confirmArrival);
+
+        async function loadLayout() {
+            try {
+                const [sidebarRes, navbarRes] = await Promise.all([
+                    fetch('../../components/sidebarkurir.html'),
+                    fetch('../../components/navbarkurir.html')
+                ]);
+
+                if (!sidebarRes.ok || !navbarRes.ok) {
+                    throw new Error('Gagal memuat layout');
+                }
+
+                document.getElementById('sidebar-container').innerHTML = await sidebarRes.text();
+                document.getElementById('navbar-container').innerHTML = await navbarRes.text();
+
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+
+                if (toggleBtn && sidebar && mainContent) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                    });
+                }
+            } catch (error) {
+                console.error('Kesalahan memuat layout:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLayout);
+    </script>
+</body>
+</html>

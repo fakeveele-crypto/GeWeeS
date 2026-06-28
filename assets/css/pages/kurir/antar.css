@@ -1,0 +1,136 @@
+:root {
+    --primary: #1f8a5c;
+    --primary-dark: #176b46;
+    --bg: #f4fbf7;
+    --surface: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #dcefe5;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    width: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    margin: 0;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.main-content {
+    margin-left: 280px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: margin-left 0.3s ease;
+}
+
+.main-content.expanded {
+    margin-left: 90px;
+}
+
+#navbar-container {
+    flex-shrink: 0;
+}
+
+.page-shell {
+    padding: 2rem 2.5%;
+    flex: 1;
+}
+
+.panel {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 4px 12px rgba(31, 138, 92, 0.08);
+}
+
+.panel-header {
+    margin-bottom: 1.5rem;
+}
+
+.eyebrow {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+h1 {
+    margin: 0;
+    font-size: 1.6rem;
+}
+
+.detail-card {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.detail-card p {
+    margin: 0.6rem 0 0 0;
+    line-height: 1.5;
+}
+
+.detail-card ul {
+    margin: 0.8rem 0 0 1.5rem;
+    color: var(--muted);
+    padding-left: 0.5rem;
+}
+
+.detail-card ul li {
+    margin: 0.4rem 0;
+}
+
+.primary-btn {
+    padding: 0.85rem 1.5rem;
+    border-radius: 10px;
+    background: var(--primary);
+    color: white;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.primary-btn:hover {
+    background: var(--primary-dark);
+    box-shadow: 0 4px 12px rgba(31, 138, 92, 0.25);
+}
+
+.primary-btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.result-message {
+    margin-top: 1rem;
+    font-weight: 600;
+    color: var(--primary-dark);
+    font-size: 0.95rem;
+}
+
+@media (max-width: 768px) {
+    .page-shell {
+        padding: 1.5rem;
+    }
+}

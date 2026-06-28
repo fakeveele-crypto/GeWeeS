@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Akun | GeWeeS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/pages/register.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card register-card">
+            <div class="logo-container">
+                <div class="logo-badge">
+                    <span class="logo-icon">🌿</span>
+                    <a href="index.html" class="logo">GeWeeS<span>.</span></a>
+                </div>
+            </div>
+            
+            <div class="auth-header">
+                <h2>Buat Akun Baru</h2>
+                <p>Lengkapi data diri kamu untuk mulai menikmati layanan kami</p>
+            </div>
+
+            <form id="registerForm">
+                <div class="input-group">
+                    <label for="nama">Nama Lengkap</label>
+                    <input type="text" id="nama" placeholder="Ketik nama lengkap kamu" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="no_telp">Nomor Telepon</label>
+                    <input type="tel" id="no_telp" placeholder="Contoh: 081234567890" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="alamat">Alamat Lengkap</label>
+                    <textarea id="alamat" rows="3" placeholder="Ketik alamat pengiriman kamu" required></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label for="email">Alamat Surel</label>
+                    <input type="email" id="email" placeholder="Ketik email kamu" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Kata Sandi</label>
+                    <input type="password" id="password" placeholder="Buat kata sandi baru" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Daftar Sekarang</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Sudah punya akun? <a href="login.html">Masuk di sini</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            // Menampilkan pesan sukses secara rapi lalu mengarahkan ke halaman masuk
+            alert('Pendaftaran berhasil! Silakan masuk menggunakan akun baru kamu.');
+            window.location.href = 'login.html';
+        });
+    </script>
+</body>
+</html>

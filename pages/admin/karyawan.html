@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Karyawan | GeWeeS</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="stylesheet" href="../../assets/css/components/sidebaradmin.css">
+    <link rel="stylesheet" href="../../assets/css/components/navbars.css">
+    <link rel="stylesheet" href="../../assets/css/pages/admin/karyawan.css">
+</head>
+<body>
+    <div id="sidebar-container"></div>
+
+    <div class="main-content" id="mainContent">
+        <div id="navbar-container"></div>
+
+        <main class="page-shell">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="eyebrow">Kelola Karyawan</span>
+                        <h1>Data Karyawan</h1>
+                    </div>
+                    <button id="addEmployeeBtn" class="primary-btn">
+                        <i class="ph ph-plus"></i> Tambah Karyawan
+                    </button>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>NIP</th>
+                                <th>Nama</th>
+                                <th>Jabatan</th>
+                                <th>Email</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal Form -->
+    <div id="employeeModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Tambah Karyawan</h3>
+                <button type="button" id="closeModalBtn" class="icon-btn"><i class="ph ph-x"></i></button>
+            </div>
+            <form id="employeeForm" class="modal-form">
+                <div class="field-group">
+                    <label>Nama</label>
+                    <input type="text" id="employeeNameInput" required>
+                </div>
+                <div class="field-group">
+                    <label>Email</label>
+                    <input type="email" id="employeeEmailInput" required>
+                </div>
+                <div class="field-group" id="passwordFieldGroup">
+                    <label>Password Awal</label>
+                    <input type="password" id="employeePasswordInput" required>
+                </div>
+                <div class="field-group">
+                    <label>Jabatan</label>
+                    <select id="employeePositionInput" required>
+                        <option value="">Pilih Jabatan</option>
+                        <option value="Kasir">Kasir</option>
+                        <option value="Apoteker">Apoteker</option>
+                        <option value="Kurir">Kurir</option>
+                    </select>
+                </div>
+                <button type="submit" class="primary-btn full">Simpan Karyawan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Hapus -->
+    <div id="deleteConfirmModal" class="modal" style="display:none;">
+        <div class="modal-content modal-confirm">
+            <div class="modal-header">
+                <h3>Hapus Karyawan</h3>
+            </div>
+            <p>Apakah Anda yakin ingin menghapus karyawan ini?</p>
+            <div class="modal-footer">
+                <button id="cancelDeleteBtn" class="secondary-btn">Batal</button>
+                <button id="confirmDeleteBtn" class="danger-btn">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let employees = JSON.parse(localStorage.getItem('employees') || '[]');
+        let currentEditNip = null;
+        let deleteTargetNip = null;
+
+        function generateNip() {
+            return '19' + Math.random().toString().substring(2, 10) + '10010001';
+        }
+
+        function renderTable(data = employees) {
+            const tbody = document.getElementById('employeeTableBody');
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-message">Belum ada data karyawan</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.map(emp => `
+                <tr>
+                    <td><strong>${emp.nip}</strong></td>
+                    <td>${emp.nama}</td>
+                    <td><span class="position-badge">${emp.jabatan}</span></td>
+                    <td>${emp.email}</td>
+                    <td>
+                        <button class="action-btn edit-btn" onclick="editEmployee('${emp.nip}')">Edit</button>
+                        <button class="action-btn delete-btn" onclick="openDeleteConfirm('${emp.nip}')">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function editEmployee(nip) {
+            const emp = employees.find(e => e.nip === nip);
+            if (!emp) return;
+
+            document.getElementById('modalTitle').textContent = 'Edit Karyawan';
+            document.getElementById('employeeNameInput').value = emp.nama;
+            document.getElementById('employeeEmailInput').value = emp.email;
+            document.getElementById('employeePositionInput').value = emp.jabatan;
+            document.getElementById('passwordFieldGroup').style.display = 'none';
+            currentEditNip = nip;
+            document.getElementById('employeeModal').style.display = 'flex';
+        }
+
+        function openDeleteConfirm(nip) {
+            deleteTargetNip = nip;
+            document.getElementById('deleteConfirmModal').style.display = 'flex';
+        }
+
+        function deleteEmployee() {
+            employees = employees.filter(e => e.nip !== deleteTargetNip);
+            localStorage.setItem('employees', JSON.stringify(employees));
+            renderTable();
+            document.getElementById('deleteConfirmModal').style.display = 'none';
+        }
+
+        async function loadLayout() {
+            try {
+                const [sidebarRes, navbarRes] = await Promise.all([
+                    fetch('../../components/sidebaradmin.html'),
+                    fetch('../../components/navbaradmin.html')
+                ]);
+
+                if (!sidebarRes.ok || !navbarRes.ok) throw new Error('Gagal memuat layout');
+
+                document.getElementById('sidebar-container').innerHTML = await sidebarRes.text();
+                document.getElementById('navbar-container').innerHTML = await navbarRes.text();
+
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+
+                if (toggleBtn && sidebar && mainContent) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                    });
+                }
+
+                setActiveSidebarLink();
+
+                document.getElementById('addEmployeeBtn').addEventListener('click', () => {
+                    currentEditNip = null;
+                    document.getElementById('modalTitle').textContent = 'Tambah Karyawan';
+                    document.getElementById('employeeForm').reset();
+                    document.getElementById('passwordFieldGroup').style.display = 'block';
+                    document.getElementById('employeePasswordInput').required = true;
+                    document.getElementById('employeeModal').style.display = 'flex';
+                });
+
+                document.getElementById('closeModalBtn').addEventListener('click', () => {
+                    document.getElementById('employeeModal').style.display = 'none';
+                });
+
+                document.getElementById('employeeForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const nama = document.getElementById('employeeNameInput').value;
+                    const email = document.getElementById('employeeEmailInput').value;
+                    const password = document.getElementById('employeePasswordInput').value;
+                    const jabatan = document.getElementById('employeePositionInput').value;
+
+                    if (currentEditNip) {
+                        const emp = employees.find(e => e.nip === currentEditNip);
+                        emp.nama = nama;
+                        emp.email = email;
+                        emp.jabatan = jabatan;
+                    } else {
+                        employees.push({
+                            nip: generateNip(),
+                            nama: nama,
+                            email: email,
+                            password: password,
+                            jabatan: jabatan
+                        });
+                    }
+
+                    localStorage.setItem('employees', JSON.stringify(employees));
+                    renderTable();
+                    document.getElementById('employeeModal').style.display = 'none';
+                });
+
+                document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+                    document.getElementById('deleteConfirmModal').style.display = 'none';
+                });
+
+                document.getElementById('confirmDeleteBtn').addEventListener('click', deleteEmployee);
+
+                renderTable();
+            } catch (error) {
+                console.error('Kesalahan:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLayout);
+
+        function setActiveSidebarLink() {
+            const currentPage = window.location.pathname.split('/').pop();
+            document.querySelectorAll('.nav-link').forEach((link) => {
+                const href = link.getAttribute('href');
+                if (!href) return;
+                const targetPage = href.split('/').pop();
+                const navItem = link.closest('.nav-item');
+                if (!navItem) return;
+                navItem.classList.toggle('active', targetPage === currentPage);
+            });
+        }
+    </script>
+</body>
+</html>

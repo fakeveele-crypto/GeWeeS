@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk | GeWeeS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/pages/login.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="logo-container">
+                <div class="logo-badge">
+                    <span class="logo-icon">🌿</span>
+                    <a href="index.html" class="logo">GeWeeS<span>.</span></a>
+                </div>
+            </div>
+            
+            <div class="auth-header">
+                <h2>Selamat Datang Kembali</h2>
+                <p>Silakan masukkan nama pengguna dan kata sandi kamu</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="username">Nama Pengguna</label>
+                    <input type="text" id="username" placeholder="Ketik nama pengguna kamu" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Kata Sandi</label>
+                    <input type="password" id="password" placeholder="Ketik kata sandi kamu" required>
+                </div>
+
+                <div class="forgot-password">
+                    <a href="reset.html">Lupa kata sandi?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Belum punya akun? <a href="register.html">Daftar di sini</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('username').value;
+            const sandi = document.getElementById('password').value;
+
+            if (email === 'admin@mail.com' && sandi === '123456') {
+                window.location.href = 'pages/admin/dashboard.html';
+            } else if (email === 'pasien@mail.com' && sandi === '123456') {
+                window.location.href = 'pages/pasien/dashboard.html';
+            } else if (email === 'apoteker@mail.com' && sandi === '123456') {
+                window.location.href = 'pages/apoteker/dashboard.html';
+            } else if (email === 'kurir@mail.com' && sandi === '123456') {
+                window.location.href = 'pages/kurir/dashboard.html';
+            } else if (email === 'kasir@mail.com' && sandi === '123456') {
+                window.location.href = 'pages/kasir/dashboard.html';
+            } else {
+                alert('Nama pengguna atau kata sandi tidak cocok. Silakan coba lagi!');
+            }
+        });
+    </script>
+</body>
+</html>

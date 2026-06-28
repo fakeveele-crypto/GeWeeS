@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Kurir | GeWeeS</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="stylesheet" href="../../assets/css/components/sidebarkasir.css">
+    <link rel="stylesheet" href="../../assets/css/components/navbars.css">
+    <link rel="stylesheet" href="../../assets/css/pages/kurir/dashboard.css">
+</head>
+<body>
+    <div id="sidebar-container"></div>
+
+    <div class="main-content" id="mainContent">
+        <div id="navbar-container"></div>
+
+        <main class="page-shell">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="eyebrow">Daftar Tugas Pengantaran</span>
+                        <h1>Pengiriman hari ini</h1>
+                    </div>
+                </div>
+
+                <div class="task-list" id="taskList"></div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const tasks = [
+            { id: 1, address: 'Jl. Merdeka No. 12, Jakarta Pusat', status: 'Siap Diantar', items: ['Paracetamol 500mg', 'Vitamin C'] },
+            { id: 2, address: 'Jl. Cempaka No. 8, Jakarta Selatan', status: 'Dalam Pengantaran', items: ['Omeprazole 20mg'] }
+        ];
+
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            taskList.innerHTML = tasks.map((task) => `
+                <article class="task-card">
+                    <div>
+                        <h3>${task.address}</h3>
+                        <p>${task.items.join(', ')}</p>
+                    </div>
+                    <div class="task-meta">
+                        <span class="status-badge">${task.status}</span>
+                        <a href="antar.html?id=${task.id}" class="primary-btn">Lihat Detail</a>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        async function loadLayout() {
+            try {
+                const [sidebarRes, navbarRes] = await Promise.all([
+                    fetch('../../components/sidebarkurir.html'),
+                    fetch('../../components/navbarkurir.html')
+                ]);
+
+                if (!sidebarRes.ok || !navbarRes.ok) {
+                    throw new Error('Gagal memuat layout');
+                }
+
+                document.getElementById('sidebar-container').innerHTML = await sidebarRes.text();
+                document.getElementById('navbar-container').innerHTML = await navbarRes.text();
+
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+
+                if (toggleBtn && sidebar && mainContent) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                    });
+                }
+
+                document.querySelectorAll('.nav-link').forEach((link) => {
+                    if (link.getAttribute('href') === 'dashboard.html') {
+                        link.closest('.nav-item').classList.add('active');
+                    }
+                });
+
+                renderTasks();
+            } catch (error) {
+                console.error('Kesalahan memuat layout:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLayout);
+    </script>
+</body>
+</html>

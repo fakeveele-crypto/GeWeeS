@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin | GeWeeS</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="stylesheet" href="../../assets/css/components/sidebaradmin.css">
+    <link rel="stylesheet" href="../../assets/css/components/navbars.css">
+    <link rel="stylesheet" href="../../assets/css/pages/admin/dashboard.css">
+</head>
+<body>
+    <div id="sidebar-container"></div>
+
+    <div class="main-content" id="mainContent">
+        <div id="navbar-container"></div>
+
+        <main class="page-shell">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="eyebrow">Ringkasan</span>
+                        <h1>Dashboard Admin</h1>
+                    </div>
+                </div>
+
+                <div class="summary-grid">
+                    <div class="summary-card" id="totalObatCard">
+                        <div class="card-icon total-obat">
+                            <i class="ph ph-pills"></i>
+                        </div>
+                        <div class="card-content">
+                            <span class="card-label">Total Obat</span>
+                            <h3 id="totalObatCount">0</h3>
+                        </div>
+                        <div class="card-arrow">
+                            <i class="ph ph-arrow-right"></i>
+                        </div>
+                    </div>
+
+                    <div class="summary-card" id="stokMenipsiCard">
+                        <div class="card-icon stok-menipis">
+                            <i class="ph ph-warning"></i>
+                        </div>
+                        <div class="card-content">
+                            <span class="card-label">Obat Stok Menipis</span>
+                            <h3 id="stokMenipsiCount">0</h3>
+                        </div>
+                        <div class="card-arrow">
+                            <i class="ph ph-arrow-right"></i>
+                        </div>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="card-icon total-karyawan">
+                            <i class="ph ph-users"></i>
+                        </div>
+                        <div class="card-content">
+                            <span class="card-label">Total Karyawan</span>
+                            <h3 id="totalKaryawanCount">0</h3>
+                        </div>
+                        <div class="card-arrow">
+                            <i class="ph ph-arrow-right"></i>
+                        </div>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="card-icon hadir-hari-ini">
+                            <i class="ph ph-check-circle"></i>
+                        </div>
+                        <div class="card-content">
+                            <span class="card-label">Karyawan Hadir Hari Ini</span>
+                            <h3 id="hadirHariIniCount">0</h3>
+                        </div>
+                        <div class="card-arrow">
+                            <i class="ph ph-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        function updateSummary() {
+            const medicines = JSON.parse(localStorage.getItem('medicines') || '[]');
+            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            const attendances = JSON.parse(localStorage.getItem('attendances') || '[]');
+
+            const today = new Date().toISOString().split('T')[0];
+            const todayAttendances = attendances.filter(a => a.date === today);
+
+            document.getElementById('totalObatCount').textContent = medicines.length;
+            document.getElementById('stokMenipsiCount').textContent = medicines.filter(m => m.stok < 10).length;
+            document.getElementById('totalKaryawanCount').textContent = employees.length;
+            document.getElementById('hadirHariIniCount').textContent = todayAttendances.length;
+        }
+
+        async function loadLayout() {
+            try {
+                const [sidebarRes, navbarRes] = await Promise.all([
+                    fetch('../../components/sidebaradmin.html'),
+                    fetch('../../components/navbaradmin.html')
+                ]);
+
+                if (!sidebarRes.ok || !navbarRes.ok) {
+                    throw new Error('Gagal memuat layout');
+                }
+
+                document.getElementById('sidebar-container').innerHTML = await sidebarRes.text();
+                document.getElementById('navbar-container').innerHTML = await navbarRes.text();
+
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+
+                if (toggleBtn && sidebar && mainContent) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                    });
+                }
+
+                setActiveSidebarLink();
+
+                // Card click handlers
+                document.getElementById('totalObatCard').addEventListener('click', () => {
+                    window.location.href = 'obat.html';
+                });
+
+                document.getElementById('stokMenipsiCard').addEventListener('click', () => {
+                    window.location.href = 'obat.html';
+                });
+
+                updateSummary();
+            } catch (error) {
+                console.error('Kesalahan memuat layout:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLayout);
+
+        function setActiveSidebarLink() {
+            const currentPage = window.location.pathname.split('/').pop();
+            document.querySelectorAll('.nav-link').forEach((link) => {
+                const href = link.getAttribute('href');
+                if (!href) return;
+                const targetPage = href.split('/').pop();
+                const navItem = link.closest('.nav-item');
+                if (!navItem) return;
+                navItem.classList.toggle('active', targetPage === currentPage);
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+:root {
+    --primary-green: #064e3b;
+    --accent-green: #10b981;
+    --light-green: #ecfdf5;
+    --text-dark: #0f172a;
+    --text-light: #64748b;
+    --white: #ffffff;
+} /*[cite: 1] */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+} /*[cite: 1] */
+
+body {
+    background-color: var(--light-green);
+    color: var(--text-dark);
+    overflow-x: hidden;
+    line-height: 1.6;
+} /*[cite: 1] */
+
+.main-content {
+    margin-left: 260px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: margin-left 0.3s ease;
+}
+
+.main-content.expanded {
+    margin-left: 80px;
+}
+
+.dashboard-container {
+    padding: 3rem 5%;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.queue-section {
+    margin-bottom: 3rem;
+}
+
+.queue-display {
+    background-color: var(--white);
+    border-radius: 24px;
+    padding: 3rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    text-align: center;
+}
+
+.queue-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.queue-header i {
+    font-size: 1.8rem;
+    color: var(--primary-green);
+}
+
+.queue-header h3 {
+    font-size: 1.3rem;
+    color: var(--text-dark);
+    font-weight: 700;
+}
+
+.queue-number-display {
+    text-align: center;
+}
+
+.queue-number {
+    display: block;
+    font-size: 4rem;
+    font-weight: 800;
+    color: var(--primary-green);
+    line-height: 1;
+    margin-bottom: 1rem;
+}
+
+.queue-status {
+    font-size: 1.1rem;
+    color: var(--accent-green);
+    font-weight: 600;
+}
+
+.shortcuts-section {
+    margin-top: 3rem;
+}
+
+.shortcuts-title {
+    font-size: 1.3rem;
+    color: var(--text-dark);
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+}
+
+.shortcuts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+}
+
+.shortcut-card {
+    background-color: var(--white);
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    text-decoration: none;
+    text-align: center;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    cursor: pointer;
+}
+
+.shortcut-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 15px 25px -3px rgba(0, 0, 0, 0.1);
+    background-color: var(--light-green);
+}
+
+.shortcut-icon {
+    width: 56px;
+    height: 56px;
+    background-color: var(--light-green);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: var(--primary-green);
+    transition: all 0.3s ease;
+}
+
+.shortcut-card:hover .shortcut-icon {
+    background-color: var(--primary-green);
+    color: var(--white);
+}
+
+.shortcut-card h4 {
+    font-size: 1.1rem;
+    color: var(--text-dark);
+    font-weight: 700;
+    margin: 0;
+}
+
+.shortcut-card p {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    margin: 0;
+}

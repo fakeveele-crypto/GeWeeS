@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Admin | GeWeeS</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="stylesheet" href="../../assets/css/components/sidebaradmin.css">
+    <link rel="stylesheet" href="../../assets/css/components/navbars.css">
+    <link rel="stylesheet" href="../../assets/css/pages/admin/profile.css">
+</head>
+<body>
+    <div id="sidebar-container"></div>
+
+    <div class="main-content" id="mainContent">
+        <div id="navbar-container"></div>
+
+        <main class="page-shell">
+            <section class="panel profile-panel">
+                <div class="profile-header">
+                    <div class="avatar-large">D</div>
+                    <div>
+                        <h1>Profil Admin</h1>
+                        <p>Kelola data akun Anda secara aman.</p>
+                    </div>
+                </div>
+
+                <form id="profileForm" class="profile-form">
+                    <div class="field-group">
+                        <label for="name">Nama</label>
+                        <input id="name" type="text" value="Admin GeWeeS">
+                    </div>
+                    <div class="field-group">
+                        <label for="email">Email</label>
+                        <input id="email" type="email" value="admin@gewees.id">
+                    </div>
+                    <div class="field-group">
+                        <label for="nip">NIP</label>
+                        <input id="nip" type="text" value="198501012018010001" readonly>
+                    </div>
+                    <div class="field-group">
+                        <label for="position">Jabatan</label>
+                        <input id="position" type="text" value="Administrator" readonly>
+                    </div>
+
+                    <div class="actions">
+                        <button type="button" id="passwordBtn" class="secondary-btn">Ubah Password</button>
+                        <button type="submit" class="primary-btn">Simpan</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <div id="passwordModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Ubah Password</h3>
+                <button type="button" id="closeModalBtn" class="icon-btn"><i class="ph ph-x"></i></button>
+            </div>
+            <form id="passwordForm" class="modal-form">
+                <input type="password" placeholder="Password saat ini" required>
+                <input type="password" placeholder="Password baru" required>
+                <input type="password" placeholder="Konfirmasi password baru" required>
+                <button type="submit" class="primary-btn full">Simpan Password</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2200);
+        }
+
+        async function loadLayout() {
+            try {
+                const [sidebarRes, navbarRes] = await Promise.all([
+                    fetch('../../components/sidebaradmin.html'),
+                    fetch('../../components/navbaradmin.html')
+                ]);
+
+                if (!sidebarRes.ok || !navbarRes.ok) {
+                    throw new Error('Gagal memuat layout');
+                }
+
+                document.getElementById('sidebar-container').innerHTML = await sidebarRes.text();
+                document.getElementById('navbar-container').innerHTML = await navbarRes.text();
+
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+
+                if (toggleBtn && sidebar && mainContent) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                    });
+                }
+
+                document.getElementById('profileForm').addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    showToast('Profil berhasil disimpan');
+                });
+
+                document.getElementById('passwordBtn').addEventListener('click', () => {
+                    document.getElementById('passwordModal').style.display = 'flex';
+                });
+
+                document.getElementById('closeModalBtn').addEventListener('click', () => {
+                    document.getElementById('passwordModal').style.display = 'none';
+                });
+
+                document.getElementById('passwordForm').addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    showToast('Password berhasil diubah');
+                    document.getElementById('passwordModal').style.display = 'none';
+                });
+            } catch (error) {
+                console.error('Kesalahan memuat layout:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLayout);
+
+        function setActiveSidebarLink() {
+            const currentPage = window.location.pathname.split('/').pop();
+            document.querySelectorAll('.nav-link').forEach((link) => {
+                const href = link.getAttribute('href');
+                if (!href) return;
+                const targetPage = href.split('/').pop();
+                const navItem = link.closest('.nav-item');
+                if (!navItem) return;
+                navItem.classList.toggle('active', targetPage === currentPage);
+            });
+        }
+    </script>
+</body>
+</html>

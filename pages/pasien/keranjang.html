@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keranjang | GeWeeS</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <link rel="stylesheet" href="../../assets/css/components/sidebarp.css">
+    <link rel="stylesheet" href="../../assets/css/components/navbarp.css">
+    <link rel="stylesheet" href="../../assets/css/pages/pasien/keranjang.css">
+</head>
+<body>
+
+    <div id="sidebar-container"></div>
+    
+    <div class="main-content" id="mainContent">
+        <div id="navbar-container"></div>
+        
+        <main class="keranjang-container">
+            
+            <section class="cart-content">
+                <div class="cart-items-section">
+                    <h2 class="section-title">Produk Keranjang</h2>
+                    <div class="cart-items" id="cartItems">
+                        <!-- Item keranjang akan diisi oleh JavaScript -->
+                    </div>
+                </div>
+
+                <div class="cart-summary-section">
+                    <div class="summary-card">
+                        <h3 class="summary-title">Ringkasan Pesanan</h3>
+                        
+                        <div class="summary-item">
+                            <span>Subtotal</span>
+                            <span id="subtotal">Rp 0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Biaya Pengiriman</span>
+                            <span id="shipping">Rp 0</span>
+                        </div>
+                        <div class="summary-divider"></div>
+                        <div class="summary-total">
+                            <span>Total</span>
+                            <span id="total">Rp 0</span>
+                        </div>
+
+                        <button id="checkoutBtn" class="checkout-btn">Bayar Sekarang</button>
+                    </div>
+                </div>
+            </section>
+
+            <div id="emptyCart" class="empty-cart" style="display: none;">
+                <i class="ph ph-shopping-cart"></i>
+                <h3>Keranjang Kosong</h3>
+                <p>Belum ada produk di keranjang Anda</p>
+                <a href="beliobat.html" class="btn-continue-shopping">Lanjutkan Berbelanja</a>
+            </div>
+            
+        </main>
+    </div>
+
+    <!-- Modal Pembayaran -->
+    <div id="paymentModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Pilih Metode Pembayaran</h2>
+                <button class="modal-close" onclick="closePaymentModal()">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+
+            <div class="payment-methods">
+                <label class="payment-option">
+                    <input type="radio" name="payment" value="transfer" checked>
+                    <div class="payment-content">
+                        <i class="ph ph-bank"></i>
+                        <div>
+                            <h4>Transfer Bank</h4>
+                            <p>Transfer langsung ke rekening GeWeeS</p>
+                        </div>
+                    </div>
+                </label>
+
+                <label class="payment-option">
+                    <input type="radio" name="payment" value="ewallet">
+                    <div class="payment-content">
+                        <i class="ph ph-wallet"></i>
+                        <div>
+                            <h4>E-Wallet</h4>
+                            <p>Gopay, OVO, DANA, atau LinkAja</p>
+                        </div>
+                    </div>
+                </label>
+
+                <label class="payment-option">
+                    <input type="radio" name="payment" value="card">
+                    <div class="payment-content">
+                        <i class="ph ph-credit-card"></i>
+                        <div>
+                            <h4>Kartu Kredit/Debit</h4>
+                            <p>Visa, Mastercard, atau JCB</p>
+                        </div>
+                    </div>
+                </label>
+
+                <label class="payment-option">
+                    <input type="radio" name="payment" value="cod">
+                    <div class="payment-content">
+                        <i class="ph ph-money"></i>
+                        <div>
+                            <h4>Bayar di Tempat (COD)</h4>
+                            <p>Bayar saat barang sampai</p>
+                        </div>
+                    </div>
+                </label>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closePaymentModal()">Batal</button>
+                <button id="confirmPaymentBtn" class="btn-confirm">Lanjutkan Pembayaran</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+        function renderCartItems() {
+            const cartItemsContainer = document.getElementById('cartItems');
+            const emptyCart = document.getElementById('emptyCart');
+            const cartSection = document.querySelector('.cart-content');
+
+            if (cart.length === 0) {
+                cartSection.style.display = 'none';
+                emptyCart.style.display = 'flex';
+                return;
+            }
+
+            cartSection.style.display = 'grid';
+            emptyCart.style.display = 'none';
+
+            cartItemsContainer.innerHTML = cart.map((item, index) => `
+                <div class="cart-item">
+                    <div class="item-checkbox">
+                        <input type="checkbox" class="item-check" data-index="${index}" onchange="updateSummary()">
+                    </div>
+                    <div class="item-image">${item.image}</div>
+                    <div class="item-details">
+                        <h3 class="item-name">${item.name}</h3>
+                        <p class="item-category">${item.category}</p>
+                        <p class="item-price">Rp ${item.price.toLocaleString('id-ID')}</p>
+                    </div>
+                    <div class="item-quantity">
+                        <button class="qty-btn" onclick="updateQuantity(${index}, -1)">
+                            <i class="ph ph-minus"></i>
+                        </button>
+                        <input type="number" class="qty-input" value="${item.quantity}" min="1" onchange="updateQuantity(${index}, 0, this.value)">
+                        <button class="qty-btn" onclick="updateQuantity(${index}, 1)">
+                            <i class="ph ph-plus"></i>
+                        </button>
+                    </div>
+                    <div class="item-subtotal">
+                        <p>Rp ${(item.price * item.quantity).toLocaleString('id-ID')}</p>
+                    </div>
+                    <button class="item-remove" onclick="removeFromCart(${index})">
+                        <i class="ph ph-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            updateSummary();
+        }
+
+        function updateQuantity(index, change, value) {
+            if (value !== undefined) {
+                const newQty = parseInt(value);
+                if (newQty > 0) {
+                    cart[index].quantity = newQty;
+                }
+            } else {
+                cart[index].quantity += change;
+                if (cart[index].quantity <= 0) {
+                    removeFromCart(index);
+                    return;
+                }
+            }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCartItems();
+            updateCartBadge();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCartItems();
+            updateCartBadge();
+        }
+
+        function updateSummary() {
+            const checkboxes = document.querySelectorAll('.item-check:checked');
+            let subtotal = 0;
+
+            checkboxes.forEach(checkbox => {
+                const index = checkbox.getAttribute('data-index');
+                const item = cart[index];
+                subtotal += item.price * item.quantity;
+            });
+
+            const shipping = subtotal > 0 ? 15000 : 0;
+            const total = subtotal + shipping;
+
+            document.getElementById('subtotal').textContent = `Rp ${subtotal.toLocaleString('id-ID')}`;
+            document.getElementById('shipping').textContent = `Rp ${shipping.toLocaleString('id-ID')}`;
+            document.getElementById('total').textContent = `Rp ${total.toLocaleString('id-ID')}`;
+
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            checkoutBtn.disabled = subtotal === 0;
+            checkoutBtn.style.opacity = subtotal === 0 ? '0.5' : '1';
+        }
+
+        function openPaymentModal() {
+            const checkboxes = document.querySelectorAll('.item-check:checked');
+            if (checkboxes.length === 0) {
+                alert('Pilih minimal satu produk untuk melanjutkan pembayaran');
+                return;
+            }
+            document.getElementById('paymentModal').style.display = 'flex';
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+        }
+
+        function confirmPayment() {
+            const selectedMethod = document.querySelector('input[name="payment"]:checked').value;
+            
+            // Simpan data pembelian ke riwayat
+            const purchaseData = {
+                date: new Date().toLocaleDateString('id-ID'),
+                orderNumber: `#INV-${Date.now()}`,
+                items: cart.filter((item, index) => {
+                    return document.querySelector(`input[data-index="${index}"]`)?.checked;
+                }),
+                paymentMethod: selectedMethod,
+                total: document.getElementById('total').textContent,
+                status: 'Diracik'
+            };
+
+            let history = JSON.parse(localStorage.getItem('purchaseHistory')) || [];
+            history.push(purchaseData);
+            localStorage.setItem('purchaseHistory', JSON.stringify(history));
+
+            // Hapus item yang sudah dibeli dari cart
+            const remainingCart = cart.filter((item, index) => {
+                return !document.querySelector(`input[data-index="${index}"]`)?.checked;
+            });
+            localStorage.setItem('cart', JSON.stringify(remainingCart));
+
+            closePaymentModal();
+            alert('Pembayaran berhasil! Anda akan diarahkan ke halaman riwayat.');
+            window.location.href = 'riwayat.html';
+        }
+
+        function updateCartBadge() {
+            const badge = document.getElementById('cartBadge');
+            if (badge) {
+                const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+                badge.textContent = totalItems;
+            }
+        }
+
+        document.getElementById('checkoutBtn').addEventListener('click', openPaymentModal);
+        document.getElementById('confirmPaymentBtn').addEventListener('click', confirmPayment);
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('paymentModal');
+            if (e.target === modal) {
+                closePaymentModal();
+            }
+        });
+
+        async function loadLayout() {
+            try {
+                const [sidebarRes, navbarRes] = await Promise.all([
+                    fetch('../../components/sidebarp.html'),
+                    fetch('../../components/navbarp.html')
+                ]);
+
+                if (!sidebarRes.ok || !navbarRes.ok) {
+                    throw new Error('Gagal memuat komponen HTML');
+                }
+
+                document.getElementById('sidebar-container').innerHTML = await sidebarRes.text();
+                document.getElementById('navbar-container').innerHTML = await navbarRes.text();
+
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+
+                if (toggleBtn && sidebar && mainContent) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                    });
+                }
+
+                setActiveSidebarLink();
+                updateCartBadge();
+                renderCartItems();
+            } catch (error) {
+                console.error("Kesalahan pemuatan komponen:", error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLayout);
+
+        function setActiveSidebarLink() {
+            const currentPage = window.location.pathname.split('/').pop();
+            document.querySelectorAll('.nav-link').forEach((link) => {
+                const href = link.getAttribute('href');
+                if (!href) return;
+                const targetPage = href.split('/').pop();
+                const navItem = link.closest('.nav-item');
+                if (!navItem) return;
+                navItem.classList.toggle('active', targetPage === currentPage);
+            });
+        }
+    </script>
+</body>
+</html>

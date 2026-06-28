@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Pesanan | GeWeeS</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <link rel="stylesheet" href="../../assets/css/components/sidebarp.css">
+    <link rel="stylesheet" href="../../assets/css/components/navbarp.css">
+    <link rel="stylesheet" href="../../assets/css/pages/pasien/riwayat.css">
+</head>
+<body>
+
+    <div id="sidebar-container"></div>
+    
+    <div class="main-content" id="mainContent">
+        <div id="navbar-container"></div>
+        
+        <main class="riwayat-container">
+            
+            <section class="riwayat-section">
+                <h2 class="section-title">Riwayat Pembelian</h2>
+                
+                <div class="orders-table-wrapper">
+                    <table class="orders-table" id="ordersTable">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>No Pesanan</th>
+                                <th>Status</th>
+                                <th>Total</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersBody">
+                            <!-- Riwayat akan diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="emptyHistory" class="empty-history" style="display: none;">
+                    <i class="ph ph-receipt"></i>
+                    <h3>Belum Ada Riwayat Pembelian</h3>
+                    <p>Anda belum melakukan pembelian apapun</p>
+                    <a href="beliobat.html" class="btn-start-shopping">Mulai Berbelanja</a>
+                </div>
+            </section>
+            
+        </main>
+    </div>
+
+    <!-- Modal Detail Pesanan -->
+    <div id="detailModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detail Pesanan</h2>
+                <button class="modal-close" onclick="closeDetailModal()">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="detail-section">
+                    <div class="detail-item">
+                        <span class="label">Nomor Pesanan:</span>
+                        <span class="value" id="detailOrderNumber">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">Tanggal Pesanan:</span>
+                        <span class="value" id="detailOrderDate">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">Status:</span>
+                        <span class="value status-badge" id="detailOrderStatus">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">Metode Pembayaran:</span>
+                        <span class="value" id="detailPaymentMethod">-</span>
+                    </div>
+                </div>
+
+                <div class="items-detail">
+                    <h3>Detail Item</h3>
+                    <div id="detailItems" class="items-list">
+                        <!-- Item akan diisi oleh JavaScript -->
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-item total">
+                        <span class="label">Total:</span>
+                        <span class="value" id="detailTotal">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-close" onclick="closeDetailModal()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let purchaseHistory = JSON.parse(localStorage.getItem('purchaseHistory')) || [];
+
+        function getStatusBadgeClass(status) {
+            switch(status) {
+                case 'Diracik': return 'status-diracik';
+                case 'Siap Diantar': return 'status-siap';
+                case 'Selesai': return 'status-selesai';
+                default: return '';
+            }
+        }
+
+        function renderHistory() {
+            const tbody = document.getElementById('ordersBody');
+            const emptyHistory = document.getElementById('emptyHistory');
+            const table = document.getElementById('ordersTable');
+
+            if (purchaseHistory.length === 0) {
+                table.style.display = 'none';
+                emptyHistory.style.display = 'flex';
+                return;
+            }
+
+            table.style.display = 'table';
+            emptyHistory.style.display = 'none';
+
+            tbody.innerHTML = purchaseHistory.reverse().map((order, index) => `
+                <tr>
+                    <td>${order.date}</td>
+                    <td class="order-number">${order.orderNumber}</td>
+                    <td>
+                        <span class="status-badge ${getStatusBadgeClass(order.status)}">
+                            ${order.status}
+                        </span>
+                    </td>
+                    <td>${order.total}</td>
+                    <td>
+                        <button class="btn-detail" onclick="showDetailModal(${index})">
+                            <i class="ph ph-eye"></i> Lihat Detail
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function showDetailModal(index) {
+            // Kalkulasi index asli setelah reverse
+            const actualIndex = purchaseHistory.length - 1 - index;
+            const order = purchaseHistory[actualIndex];
+
+            document.getElementById('detailOrderNumber').textContent = order.orderNumber;
+            document.getElementById('detailOrderDate').textContent = order.date;
+            document.getElementById('detailOrderStatus').textContent = order.status;
+            document.getElementById('detailOrderStatus').className = `value status-badge ${getStatusBadgeClass(order.status)}`;
+            
+            const paymentMethods = {
+                'transfer': 'Transfer Bank',
+                'ewallet': 'E-Wallet',
+                'card': 'Kartu Kredit/Debit',
+                'cod': 'Bayar di Tempat (COD)'
+            };
+            document.getElementById('detailPaymentMethod').textContent = paymentMethods[order.paymentMethod] || order.paymentMethod;
+            document.getElementById('detailTotal').textContent = order.total;
+
+            const itemsList = document.getElementById('detailItems');
+            itemsList.innerHTML = order.items.map(item => `
+                <div class="item-detail">
+                    <div class="item-image">${item.image}</div>
+                    <div class="item-info">
+                        <h4>${item.name}</h4>
+                        <p>${item.category}</p>
+                    </div>
+                    <div class="item-qty">x${item.quantity}</div>
+                    <div class="item-price">Rp ${(item.price * item.quantity).toLocaleString('id-ID')}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('detailModal').style.display = 'flex';
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('detailModal');
+            if (e.target === modal) {
+                closeDetailModal();
+            }
+        });
+
+        async function loadLayout() {
+            try {
+                const [sidebarRes, navbarRes] = await Promise.all([
+                    fetch('../../components/sidebarp.html'),
+                    fetch('../../components/navbarp.html')
+                ]);
+
+                if (!sidebarRes.ok || !navbarRes.ok) {
+                    throw new Error('Gagal memuat komponen HTML');
+                }
+
+                document.getElementById('sidebar-container').innerHTML = await sidebarRes.text();
+                document.getElementById('navbar-container').innerHTML = await navbarRes.text();
+
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+
+                if (toggleBtn && sidebar && mainContent) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                    });
+                }
+
+                setActiveSidebarLink();
+                renderHistory();
+            } catch (error) {
+                console.error("Kesalahan pemuatan komponen:", error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLayout);
+
+        function setActiveSidebarLink() {
+            const currentPage = window.location.pathname.split('/').pop();
+            document.querySelectorAll('.nav-link').forEach((link) => {
+                const href = link.getAttribute('href');
+                if (!href) return;
+                const targetPage = href.split('/').pop();
+                const navItem = link.closest('.nav-item');
+                if (!navItem) return;
+                navItem.classList.toggle('active', targetPage === currentPage);
+            });
+        }
+    </script>
+</body>
+</html>

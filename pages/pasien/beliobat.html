@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beli Obat | GeWeeS</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <link rel="stylesheet" href="../../assets/css/components/sidebarp.css">
+    <link rel="stylesheet" href="../../assets/css/components/navbarp.css">
+    <link rel="stylesheet" href="../../assets/css/pages/pasien/beliobat.css">
+</head>
+<body>
+
+    <div id="sidebar-container"></div>
+    
+    <div class="main-content" id="mainContent">
+        <div id="navbar-container"></div>
+        
+        <main class="beliobat-container">
+            
+            <section class="search-section">
+                <div class="search-wrapper">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Cari obat, vitamin, atau produk kesehatan...">
+                    <button id="searchBtn" class="search-btn">
+                        <i class="ph ph-funnel"></i>
+                    </button>
+                </div>
+            </section>
+
+            <section class="products-section">
+                <div class="products-grid" id="productsGrid">
+                    <!-- Produk akan diisi oleh JavaScript -->
+                </div>
+            </section>
+
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <i class="ph ph-empty-large"></i>
+                <p>Produk tidak ditemukan</p>
+            </div>
+            
+        </main>
+    </div>
+
+    <script>
+        // Sample data produk
+        const products = [
+            {
+                id: 1,
+                name: 'Paracetamol 500mg',
+                category: 'Obat Umum',
+                price: 5000,
+                image: '💊',
+                description: 'Pereda demam dan nyeri'
+            },
+            {
+                id: 2,
+                name: 'Vitamin C 1000mg',
+                category: 'Vitamin',
+                price: 8000,
+                image: '🧪',
+                description: 'Meningkatkan imunitas tubuh'
+            },
+            {
+                id: 3,
+                name: 'Antacid Tablet',
+                category: 'Obat Pencernaan',
+                price: 6000,
+                image: '💊',
+                description: 'Menetralkan asam lambung'
+            },
+            {
+                id: 4,
+                name: 'Vitamin B Complex',
+                category: 'Vitamin',
+                price: 12000,
+                image: '🧪',
+                description: 'Vitamin B lengkap untuk energi'
+            },
+            {
+                id: 5,
+                name: 'Omeprazole 20mg',
+                category: 'Obat Pencernaan',
+                price: 7500,
+                image: '💊',
+                description: 'Obat asam lambung'
+            },
+            {
+                id: 6,
+                name: 'Multivitamin Anak',
+                category: 'Vitamin',
+                price: 15000,
+                image: '🧪',
+                description: 'Multivitamin dengan rasa jeruk'
+            },
+            {
+                id: 7,
+                name: 'Amoxicillin 500mg',
+                category: 'Antibiotik',
+                price: 9000,
+                image: '💊',
+                description: 'Antibiotik spektrum luas'
+            },
+            {
+                id: 8,
+                name: 'Zinc 25mg',
+                category: 'Mineral',
+                price: 10000,
+                image: '🧪',
+                description: 'Suplemen mineral penting'
+            }
+        ];
+
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+        function renderProducts(productsToShow) {
+            const grid = document.getElementById('productsGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            if (productsToShow.length === 0) {
+                grid.innerHTML = '';
+                emptyState.style.display = 'flex';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            grid.innerHTML = productsToShow.map(product => `
+                <div class="product-card">
+                    <div class="product-image">${product.image}</div>
+                    <div class="product-info">
+                        <h3 class="product-name">${product.name}</h3>
+                        <p class="product-category">${product.category}</p>
+                        <p class="product-description">${product.description}</p>
+                        <div class="product-footer">
+                            <span class="product-price">Rp ${product.price.toLocaleString('id-ID')}</span>
+                            <button class="add-to-cart-btn" onclick="addToCart(${product.id})">
+                                <i class="ph ph-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    ...product,
+                    quantity: 1
+                });
+            }
+
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartBadge();
+            
+            // Show toast notification
+            showNotification('Produk ditambahkan ke keranjang');
+        }
+
+        function updateCartBadge() {
+            const badge = document.getElementById('cartBadge');
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            badge.textContent = totalItems;
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background-color: var(--accent-green);
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+
+        function searchProducts() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            if (searchTerm === '') {
+                renderProducts(products);
+            } else {
+                const filtered = products.filter(product =>
+                    product.name.toLowerCase().includes(searchTerm) ||
+                    product.category.toLowerCase().includes(searchTerm) ||
+                    product.description.toLowerCase().includes(searchTerm)
+                );
+                renderProducts(filtered);
+            }
+        }
+
+        document.getElementById('searchInput').addEventListener('keyup', searchProducts);
+        document.getElementById('searchBtn').addEventListener('click', searchProducts);
+
+        // Load layout dan initialize
+        async function loadLayout() {
+            try {
+                const [sidebarRes, navbarRes] = await Promise.all([
+                    fetch('../../components/sidebarp.html'),
+                    fetch('../../components/navbarp.html')
+                ]);
+
+                if (!sidebarRes.ok || !navbarRes.ok) {
+                    throw new Error('Gagal memuat komponen HTML');
+                }
+
+                document.getElementById('sidebar-container').innerHTML = await sidebarRes.text();
+                document.getElementById('navbar-container').innerHTML = await navbarRes.text();
+
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+
+                if (toggleBtn && sidebar && mainContent) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                    });
+                }
+
+                setActiveSidebarLink();
+                updateCartBadge();
+                renderProducts(products);
+            } catch (error) {
+                console.error("Kesalahan pemuatan komponen:", error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLayout);
+
+        function setActiveSidebarLink() {
+            const currentPage = window.location.pathname.split('/').pop();
+            document.querySelectorAll('.nav-link').forEach((link) => {
+                const href = link.getAttribute('href');
+                if (!href) return;
+                const targetPage = href.split('/').pop();
+                const navItem = link.closest('.nav-item');
+                if (!navItem) return;
+                navItem.classList.toggle('active', targetPage === currentPage);
+            });
+        }
+
+        // CSS Animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

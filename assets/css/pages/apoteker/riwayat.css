@@ -1,0 +1,145 @@
+:root {
+    --primary-green: #064e3b;
+    --accent-green: #10b981;
+    --light-green: #ecfdf5;
+    --text-dark: #0f172a;
+    --text-light: #64748b;
+    --white: #ffffff;
+    --border-light: #d1fae5;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+html, body {
+    height: 100%;
+    width: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    background-color: var(--light-green);
+    color: var(--text-dark);
+}
+
+.main-content {
+    margin-left: 280px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: margin-left 0.3s ease;
+}
+
+.main-content.expanded {
+    margin-left: 90px;
+}
+
+#navbar-container {
+    flex-shrink: 0;
+}
+
+.page-shell {
+    padding: 2rem 2.5%;
+    max-width: 100%;
+    width: 100%;
+    margin: 0 auto;
+    flex: 1;
+}
+
+.panel {
+    background-color: var(--white);
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(6, 78, 59, 0.08);
+    padding: 2rem;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    gap: 1.5rem;
+}
+
+.eyebrow {
+    display: inline-block;
+    color: var(--primary-green);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+}
+
+h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    color: var(--text-dark);
+}
+
+.table-wrap {
+    overflow-x: auto;
+    margin: 1.5rem 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 1rem 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-light);
+}
+
+th {
+    color: var(--primary-green);
+    font-size: 0.85rem;
+    font-weight: 700;
+    background-color: rgba(16, 185, 129, 0.05);
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+    background: #d1fae5;
+    color: var(--primary-green);
+    font-weight: 700;
+    font-size: 0.8rem;
+}
+
+.empty-message {
+    text-align: center;
+    color: var(--text-light);
+    font-style: italic;
+    padding: 2rem !important;
+}
+
+@media (max-width: 900px) {
+    .panel {
+        padding: 1.5rem;
+    }
+
+    .page-shell {
+        padding: 1.5rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .page-shell {
+        padding: 1rem;
+    }
+
+    th, td {
+        padding: 0.75rem 0.5rem;
+        font-size: 0.85rem;
+    }
+}

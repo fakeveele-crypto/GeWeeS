@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Obat | GeWeeS</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="stylesheet" href="../../assets/css/components/sidebaradmin.css">
+    <link rel="stylesheet" href="../../assets/css/components/navbars.css">
+    <link rel="stylesheet" href="../../assets/css/pages/admin/obat.css">
+</head>
+<body>
+    <div id="sidebar-container"></div>
+
+    <div class="main-content" id="mainContent">
+        <div id="navbar-container"></div>
+
+        <main class="page-shell">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="eyebrow">Kelola Obat</span>
+                        <h1>Data Obat</h1>
+                    </div>
+                    <button id="addMedicineBtn" class="primary-btn">
+                        <i class="ph ph-plus"></i> Tambah Obat
+                    </button>
+                </div>
+
+                <div class="search-box">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="text" id="searchInput" placeholder="Cari obat...">
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Kode</th>
+                                <th>Nama Obat</th>
+                                <th>Dosis</th>
+                                <th>Harga</th>
+                                <th>Stok</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="medicineTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal Form -->
+    <div id="medicineModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Tambah Obat</h3>
+                <button type="button" id="closeModalBtn" class="icon-btn"><i class="ph ph-x"></i></button>
+            </div>
+            <form id="medicineForm" class="modal-form">
+                <div class="field-group">
+                    <label>Nama Obat</label>
+                    <input type="text" id="medicineNameInput" required>
+                </div>
+                <div class="field-group">
+                    <label>Dosis</label>
+                    <input type="text" id="medicineDosisInput" placeholder="e.g., 500mg" required>
+                </div>
+                <div class="field-group">
+                    <label>Harga</label>
+                    <input type="number" id="medicinePriceInput" step="1000" required>
+                </div>
+                <div class="field-group">
+                    <label>Stok</label>
+                    <input type="number" id="medicineStokInput" required>
+                </div>
+                <button type="submit" class="primary-btn full">Simpan Obat</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Hapus -->
+    <div id="deleteConfirmModal" class="modal" style="display:none;">
+        <div class="modal-content modal-confirm">
+            <div class="modal-header">
+                <h3>Hapus Obat</h3>
+            </div>
+            <p>Apakah Anda yakin ingin menghapus obat ini?</p>
+            <div class="modal-footer">
+                <button id="cancelDeleteBtn" class="secondary-btn">Batal</button>
+                <button id="confirmDeleteBtn" class="danger-btn">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let medicines = JSON.parse(localStorage.getItem('medicines') || '[]');
+        let currentEditId = null;
+        let deleteTargetId = null;
+
+        function generateKode() {
+            return 'OB' + Date.now().toString().slice(-6);
+        }
+
+        function renderTable(data = medicines) {
+            const tbody = document.getElementById('medicineTableBody');
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-message">Belum ada data obat</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.map(medicine => `
+                <tr>
+                    <td><strong>${medicine.kode}</strong></td>
+                    <td>${medicine.nama}</td>
+                    <td>${medicine.dosis}</td>
+                    <td>Rp ${medicine.harga.toLocaleString('id-ID')}</td>
+                    <td><span class="stok-badge ${medicine.stok < 10 ? 'low' : ''}">${medicine.stok}</span></td>
+                    <td>
+                        <button class="action-btn edit-btn" onclick="editMedicine('${medicine.kode}')">Edit</button>
+                        <button class="action-btn delete-btn" onclick="openDeleteConfirm('${medicine.kode}')">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function editMedicine(kode) {
+            const medicine = medicines.find(m => m.kode === kode);
+            if (!medicine) return;
+
+            document.getElementById('modalTitle').textContent = 'Edit Obat';
+            document.getElementById('medicineNameInput').value = medicine.nama;
+            document.getElementById('medicineDosisInput').value = medicine.dosis;
+            document.getElementById('medicinePriceInput').value = medicine.harga;
+            document.getElementById('medicineStokInput').value = medicine.stok;
+            currentEditId = kode;
+            document.getElementById('medicineModal').style.display = 'flex';
+        }
+
+        function openDeleteConfirm(kode) {
+            deleteTargetId = kode;
+            document.getElementById('deleteConfirmModal').style.display = 'flex';
+        }
+
+        function deleteMedicine() {
+            medicines = medicines.filter(m => m.kode !== deleteTargetId);
+            localStorage.setItem('medicines', JSON.stringify(medicines));
+            renderTable();
+            document.getElementById('deleteConfirmModal').style.display = 'none';
+        }
+
+        async function loadLayout() {
+            try {
+                const [sidebarRes, navbarRes] = await Promise.all([
+                    fetch('../../components/sidebaradmin.html'),
+                    fetch('../../components/navbaradmin.html')
+                ]);
+
+                if (!sidebarRes.ok || !navbarRes.ok) throw new Error('Gagal memuat layout');
+
+                document.getElementById('sidebar-container').innerHTML = await sidebarRes.text();
+                document.getElementById('navbar-container').innerHTML = await navbarRes.text();
+
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+
+                if (toggleBtn && sidebar && mainContent) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                    });
+                }
+
+                setActiveSidebarLink();
+
+                // Event listeners
+                document.getElementById('addMedicineBtn').addEventListener('click', () => {
+                    currentEditId = null;
+                    document.getElementById('modalTitle').textContent = 'Tambah Obat';
+                    document.getElementById('medicineForm').reset();
+                    document.getElementById('medicineModal').style.display = 'flex';
+                });
+
+                document.getElementById('closeModalBtn').addEventListener('click', () => {
+                    document.getElementById('medicineModal').style.display = 'none';
+                });
+
+                document.getElementById('medicineForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('medicineNameInput').value;
+                    const dosis = document.getElementById('medicineDosisInput').value;
+                    const harga = parseInt(document.getElementById('medicinePriceInput').value);
+                    const stok = parseInt(document.getElementById('medicineStokInput').value);
+
+                    if (currentEditId) {
+                        const medicine = medicines.find(m => m.kode === currentEditId);
+                        medicine.nama = name;
+                        medicine.dosis = dosis;
+                        medicine.harga = harga;
+                        medicine.stok = stok;
+                    } else {
+                        medicines.push({
+                            kode: generateKode(),
+                            nama: name,
+                            dosis: dosis,
+                            harga: harga,
+                            stok: stok
+                        });
+                    }
+
+                    localStorage.setItem('medicines', JSON.stringify(medicines));
+                    renderTable();
+                    document.getElementById('medicineModal').style.display = 'none';
+                });
+
+                document.getElementById('searchInput').addEventListener('input', (e) => {
+                    const query = e.target.value.toLowerCase();
+                    const filtered = medicines.filter(m => 
+                        m.nama.toLowerCase().includes(query) ||
+                        m.kode.toLowerCase().includes(query)
+                    );
+                    renderTable(filtered);
+                });
+
+                document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+                    document.getElementById('deleteConfirmModal').style.display = 'none';
+                });
+
+                document.getElementById('confirmDeleteBtn').addEventListener('click', deleteMedicine);
+
+                renderTable();
+            } catch (error) {
+                console.error('Kesalahan:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLayout);
+
+        function setActiveSidebarLink() {
+            const currentPage = window.location.pathname.split('/').pop();
+            document.querySelectorAll('.nav-link').forEach((link) => {
+                const href = link.getAttribute('href');
+                if (!href) return;
+                const targetPage = href.split('/').pop();
+                const navItem = link.closest('.nav-item');
+                if (!navItem) return;
+                navItem.classList.toggle('active', targetPage === currentPage);
+            });
+        }
+    </script>
+</body>
+</html>

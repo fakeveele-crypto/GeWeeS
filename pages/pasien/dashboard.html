@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dasbor Pasien | GeWeeS</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <link rel="stylesheet" href="../../assets/css/components/sidebarp.css">
+    <link rel="stylesheet" href="../../assets/css/components/navbarp.css">
+    <link rel="stylesheet" href="../../assets/css/pages/pasien/dashboard.css">
+</head>
+<body>
+
+    <div id="sidebar-container"></div>
+    
+    <div class="main-content" id="mainContent">
+        <div id="navbar-container"></div>
+        
+        <main class="dashboard-container">
+            
+            <section class="queue-section">
+                <div class="queue-display">
+                    <div class="queue-header">
+                        <i class="ph ph-ticket"></i>
+                        <h3>Nomor Antrean Anda</h3>
+                    </div>
+                    <div class="queue-number-display">
+                        <span class="queue-number">A-012</span>
+                        <p class="queue-status">Sedang dipanggil ke Loket Apoteker</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="shortcuts-section">
+                <h3 class="shortcuts-title">Menu Pintas</h3>
+                <div class="shortcuts-grid">
+                    <a href="beliobat.html" class="shortcut-card">
+                        <div class="shortcut-icon">
+                            <i class="ph ph-pill"></i>
+                        </div>
+                        <h4>Beli Obat</h4>
+                        <p>Belanja obat dan kesehatan</p>
+                    </a>
+
+                    <a href="keranjang.html" class="shortcut-card">
+                        <div class="shortcut-icon">
+                            <i class="ph ph-shopping-cart"></i>
+                        </div>
+                        <h4>Keranjang</h4>
+                        <p>Lihat produk di keranjang</p>
+                    </a>
+
+                    <a href="riwayat.html" class="shortcut-card">
+                        <div class="shortcut-icon">
+                            <i class="ph ph-clock-counter-clockwise"></i>
+                        </div>
+                        <h4>Riwayat</h4>
+                        <p>Riwayat pembelian Anda</p>
+                    </a>
+                </div>
+            </section>
+            
+        </main>
+    </div>
+
+    <script>
+        async function loadLayout() {
+            try {
+                const [sidebarRes, navbarRes] = await Promise.all([
+                    fetch('../../components/sidebarp.html'),
+                    fetch('../../components/navbarp.html')
+                ]);
+
+                if (!sidebarRes.ok || !navbarRes.ok) {
+                    throw new Error('Gagal memuat komponen HTML');
+                }
+
+                document.getElementById('sidebar-container').innerHTML = await sidebarRes.text();
+                document.getElementById('navbar-container').innerHTML = await navbarRes.text();
+
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+
+                if (toggleBtn && sidebar && mainContent) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('collapsed');
+                        mainContent.classList.toggle('expanded');
+                    });
+                }
+
+                setActiveSidebarLink();
+            } catch (error) {
+                console.error("Kesalahan pemuatan komponen:", error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLayout);
+
+        function setActiveSidebarLink() {
+            const currentPage = window.location.pathname.split('/').pop();
+            document.querySelectorAll('.nav-link').forEach((link) => {
+                const href = link.getAttribute('href');
+                if (!href) return;
+                const targetPage = href.split('/').pop();
+                const navItem = link.closest('.nav-item');
+                if (!navItem) return;
+                navItem.classList.toggle('active', targetPage === currentPage);
+            });
+        }
+    </script>
+</body>
+</html>
